@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Management - Vyon London</title>
+    <meta name="description" content="Salary Management - Vyon London">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239',
+                        primaryDark: '#7c0a2e',
+                        primaryLight: '#be185d',
+                        gold: '#c9a96e',
+                        goldDark: '#a88a4f',
+                        dark: '#0f0f0f',
+                        darkElevated: '#1a1a1a',
+                        darkSurface: '#242424',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        elegant: ['Cormorant Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #9f1239;
+            --gold: #c9a96e;
+            --dark: #0f0f0f;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            border-left-color: var(--gold);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff !important;
+        }
+        
+        .btn-primary {
+            background: var(--gold);
+            color: #0f0f0f;
+            font-weight: 700;
+            transition: all 0.4s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 169, 110, 0.3);
+        }
+        
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1a1a1a; border: 1px solid rgba(201, 169, 110, 0.3);
+            padding: 1rem 2rem; border-radius: 1rem;
+            color: #fff; font-weight: 500; z-index: 1000;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        
+        .salary-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            width: 80px;
+            text-align: center;
+        }
+        .salary-input:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-darkElevated border-r border-white/10 p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg">
+                        V
+                    </div>
+                    <div>
+                        <div class="font-display font-bold text-lg text-white">Vyon</div>
+                        <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                    </div>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="admin.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="admin.html#section-attendance" onclick="location.href='admin.html#section-attendance'; location.reload();" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-calendar-check w-5"></i>
+                        <span>Attendance</span>
+                    </a>
+                    <div id="nav-salary" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-lg text-white">
+                        <i class="fa-solid fa-money-bill-wave w-5"></i>
+                        <span>Salary</span>
+                    </div>
+                </nav>
+            </div>
+            <button onclick="logout()" class="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-white/5 rounded-lg transition-all w-full text-left">
+                <i class="fa-solid fa-sign-out-alt w-5"></i>
+                <span>Logout</span>
+            </button>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="font-display text-3xl font-bold text-white">Salary Management</h1>
+                    <p class="text-white/50">Calculate and manage employee salaries based on attendance</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold to-goldDark flex items-center justify-center text-dark font-bold">
+                            A
+                        </div>
+                        <div>
+                            <div class="text-white font-semibold">Admin User</div>
+                            <div class="text-white/40 text-xs">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Salary Configuration Section -->
+            <div class="glass-card rounded-2xl p-6 mb-8">
+                <h2 class="font-display text-xl font-semibold text-white mb-6">Employee Rate Configuration</h2>
+                <p class="text-white/50 text-sm mb-4">Set hourly rate and shift hours for each employee. Salaries are calculated as: Total Hours Worked × Hourly Rate</p>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                <th class="px-4 py-3 text-left">Employee Name</th>
+                                <th class="px-4 py-3 text-left">Employee ID</th>
+                                <th class="px-4 py-3 text-center">Hourly Rate (USD)</th>
+                                <th class="px-4 py-3 text-center">Shift Hours/Day</th>
+                                <th class="px-4 py-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-rates-table" class="divide-y divide-white/5">
+                            <tr><td colspan="5" class="text-center text-white/30 py-10">Loading employee rates…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Monthly Salary Report Section -->
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="font-display text-xl font-semibold text-white">Monthly Salary Report</h2>
+                    <div class="flex items-center gap-3">
+                        <input type="month" id="salary-month" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:border-gold outline-none">
+                        <button onclick="loadMonthlySalary()" class="px-4 py-2 bg-gold/20 hover:bg-gold/30 text-gold rounded-xl text-sm transition-all">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i> Calculate
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                <th class="px-4 py-3 text-left">Employee</th>
+                                <th class="px-4 py-3 text-left">Employee ID</th>
+                                <th class="px-4 py-3 text-center">Days Present</th>
+                                <th class="px-4 py-3 text-center">Total Hours</th>
+                                <th class="px-4 py-3 text-center">Hourly Rate</th>
+                                <th class="px-4 py-3 text-center">Gross Salary</th>
+                                <th class="px-4 py-3 text-center">Deductions</th>
+                                <th class="px-4 py-3 text-center">Net Salary (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salary-table-body" class="divide-y divide-white/5">
+                            <tr><td colspan="8" class="text-center text-white/30 py-10">Select a month and click Calculate to generate salary report</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-white/10">
+                    <div class="flex justify-end gap-6">
+                        <div>
+                            <span class="text-white/50 text-sm">Total Gross Salary:</span>
+                            <span id="total-gross" class="text-gold font-bold text-lg ml-2">USD 0.00</span>
+                        </div>
+                        <div>
+                            <span class="text-white/50 text-sm">Total Net Salary:</span>
+                            <span id="total-net" class="text-green-400 font-bold text-lg ml-2">USD 0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Salary updated successfully</div>
+
+    <script>
+        // Check authentication
+        window.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || user.role !== 'admin') {
+                window.location.href = 'authpage.html';
+            }
+            loadEmployeeRates();
+            
+            // Set current month as default
+            const now = new Date();
+            const monthStr = now.toISOString().slice(0, 7);
+            document.getElementById('salary-month').value = monthStr;
+        });
+
+        let allEmployees = [];
+
+        // ─── Load and Display Employee Rates ──────────────────────────────────
+        async function loadEmployeeRates() {
+            try {
+                const response = await fetch('/api/entry/employees');
+                const data = await response.json();
+                if (data.success) {
+                    allEmployees = data.employees;
+                    renderEmployeeRatesTable();
+                }
+            } catch (error) {
+                showToast('Failed to load employees');
+            }
+        }
+
+        function renderEmployeeRatesTable() {
+            const tbody = document.getElementById('employee-rates-table');
+            tbody.innerHTML = allEmployees.map(emp => `
+                <tr class="hover:bg-white/3 transition-colors">
+                    <td class="px-4 py-4 text-white/80">${emp.name}</td>
+                    <td class="px-4 py-4 text-gold">${emp.employee_id}</td>
+                    <td class="px-4 py-4 text-center">
+                        <input type="number" id="hourly-rate-${emp.id}" value="${emp.hourly_rate || 5}" 
+                            min="0" step="0.5" class="salary-input">
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <input type="number" id="shift-hours-${emp.id}" value="${emp.shift_hours || 8}" 
+                            min="1" max="24" step="0.5" class="salary-input">
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <button onclick="updateEmployeeRate(${emp.id})" class="px-3 py-1.5 bg-gold/20 hover:bg-gold/30 text-gold rounded-lg text-xs transition-all">
+                            <i class="fa-solid fa-save mr-1"></i> Save
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ─── Update Employee Rate ──────────────────────────────────
+        async function updateEmployeeRate(employeeId) {
+            const hourlyRate = document.getElementById(`hourly-rate-${employeeId}`).value;
+            const shiftHours = document.getElementById(`shift-hours-${employeeId}`).value;
+            
+            try {
+                const response = await fetch(`/api/entry/employees/${employeeId}/rate`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hourly_rate: parseFloat(hourlyRate), shift_hours: parseFloat(shiftHours) })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message);
+                } else {
+                    showToast(data.message || 'Failed to update rate');
+                }
+            } catch (e) {
+                showToast('Failed to update employee rate');
+            }
+        }
+
+        // ─── Calculate Monthly Salary ──────────────────────────────────
+        async function loadMonthlySalary() {
+            const month = document.getElementById('salary-month').value;
+            if (!month) {
+                showToast('Please select a month');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/entry/salary?month=${month}`);
+                const data = await response.json();
+                if (data.success) {
+                    renderSalaryTable(data.salaryReport);
+                } else {
+                    showToast(data.message || 'Failed to calculate salary');
+                }
+            } catch (error) {
+                document.getElementById('salary-table-body').innerHTML = 
+                    '<tr><td colspan="8" class="text-center text-red-400 py-8">Failed to load salary data</td></tr>';
+            }
+        }
+
+        function renderSalaryTable(salaryReport) {
+            const tbody = document.getElementById('salary-table-body');
+            
+            if (!salaryReport || salaryReport.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-white/30 py-10">No attendance records found for this month</td></tr>';
+                document.getElementById('total-gross').textContent = 'USD 0.00';
+                document.getElementById('total-net').textContent = 'USD 0.00';
+                return;
+            }
+
+            let totalGross = 0;
+            let totalNet = 0;
+
+            tbody.innerHTML = salaryReport.map(emp => {
+                const grossSalary = emp.gross_salary || 0;
+                const deductions = emp.deductions || 0;
+                const netSalary = emp.net_salary || 0;
+                totalGross += grossSalary;
+                totalNet += netSalary;
+
+                return `
+                    <tr class="hover:bg-white/3 transition-colors">
+                        <td class="px-4 py-4 text-white/80">${emp.name}</td>
+                        <td class="px-4 py-4 text-gold">${emp.employee_id}</td>
+                        <td class="px-4 py-4 text-center text-white/60">${emp.days_present}</td>
+                        <td class="px-4 py-4 text-center text-white/60">${emp.total_hours.toFixed(1)} hrs</td>
+                        <td class="px-4 py-4 text-center text-white/60">$${emp.hourly_rate}/hr</td>
+                        <td class="px-4 py-4 text-center text-gold font-semibold">$${grossSalary.toFixed(2)}</td>
+                        <td class="px-4 py-4 text-center text-red-400">$${deductions.toFixed(2)}</td>
+                        <td class="px-4 py-4 text-center text-green-400 font-bold">$${netSalary.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('total-gross').textContent = `USD ${totalGross.toFixed(2)}`;
+            document.getElementById('total-net').textContent = `USD ${totalNet.toFixed(2)}`;
+        }
+
+        // ─── Logout ──────────────────────────────────
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // ─── Toast ──────────────────────────────────
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>

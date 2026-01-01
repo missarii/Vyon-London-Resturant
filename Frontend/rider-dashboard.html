@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Rider Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: '#9f1239', gold: '#c9a96e', dark: '#0f0f0f', darkElevated: '#1a1a1a' }, fontFamily: { display: ['Playfair Display', 'serif'], body: ['Inter', 'sans-serif'] } } } }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f0f0f; color: #f5f5f5; }
+        .sidebar { background: #111; border-right: 1px solid rgba(255,255,255,0.05); }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: rgba(255,255,255,0.6); transition: all 0.3s; border-radius: 8px; margin-bottom: 4px; }
+        .nav-link:hover, .nav-link.active { background: rgba(201,169,110,0.1); color: #c9a96e; }
+        .stat-card { background: #1a1a1a; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 24px; }
+        .delivery-card { background: #1a1a1a; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; transition: transform 0.3s; }
+        .delivery-card:hover { transform: translateY(-2px); border-color: rgba(201,169,110,0.3); }
+        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-gold { background: #c9a96e; color: #000; }
+        .btn-gold:hover { opacity: 0.9; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-pending { background: rgba(234,179,8,0.2); color: #eab308; }
+        .status-active { background: rgba(59,130,246,0.2); color: #3b82f6; }
+        .status-completed { background: rgba(34,197,94,0.2); color: #22c55e; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 flex-shrink-0 flex flex-col">
+        <div class="p-6 border-b border-white/5 flex items-center gap-3">
+            <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center font-display font-bold text-xl">V</div>
+            <div>
+                <div class="font-display font-bold text-lg">Vyon Rider</div>
+                <div class="text-xs text-gold uppercase tracking-wider">London</div>
+            </div>
+        </div>
+        
+        <div class="p-4 flex-1">
+            <a href="#" onclick="showSection('dashboard')" class="nav-link active" id="nav-dashboard"><i class="fa-solid fa-chart-pie w-5"></i> Dashboard</a>
+            <a href="#" onclick="showSection('requests')" class="nav-link" id="nav-requests"><i class="fa-solid fa-bell w-5"></i> Delivery Requests</a>
+            <a href="#" onclick="showSection('active')" class="nav-link" id="nav-active"><i class="fa-solid fa-motorcycle w-5"></i> Active Delivery</a>
+            <a href="#" onclick="showSection('history')" class="nav-link" id="nav-history"><i class="fa-solid fa-clock-rotate-left w-5"></i> History</a>
+            <a href="#" onclick="showSection('salary')" class="nav-link" id="nav-salary"><i class="fa-solid fa-wallet w-5"></i> Salary</a>
+            <a href="#" onclick="showSection('reviews')" class="nav-link" id="nav-reviews"><i class="fa-solid fa-star w-5"></i> Reviews</a>
+        </div>
+        
+        <div class="p-4 border-t border-white/5">
+            <a href="#" onclick="showSection('profile')" class="nav-link" id="nav-profile"><i class="fa-solid fa-user w-5"></i> Profile</a>
+            <a href="#" onclick="logout()" class="nav-link text-red-400 hover:text-red-300 hover:bg-red-400/10"><i class="fa-solid fa-sign-out-alt w-5"></i> Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-dark p-8">
+        <!-- Dashboard Overview -->
+        <section id="dashboard" class="section active">
+            <h2 class="text-3xl font-display font-bold mb-8">Overview</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card">
+                    <div class="text-white/50 text-sm mb-2">Total Deliveries</div>
+                    <div class="text-3xl font-bold" id="stat-deliveries">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-white/50 text-sm mb-2">Total Earnings (LKR)</div>
+                    <div class="text-3xl font-bold text-gold" id="stat-earnings">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-white/50 text-sm mb-2">Pending Requests</div>
+                    <div class="text-3xl font-bold text-blue-400" id="stat-pending">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-white/50 text-sm mb-2">Rating</div>
+                    <div class="text-3xl font-bold text-yellow-400"><i class="fa-solid fa-star text-lg"></i> <span id="stat-rating">0.0</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Requests -->
+        <section id="requests" class="section">
+            <h2 class="text-3xl font-display font-bold mb-8">Delivery Requests</h2>
+            <div id="requestsList" class="space-y-4">Loading...</div>
+        </section>
+
+        <!-- Active Delivery -->
+        <section id="active" class="section">
+            <h2 class="text-3xl font-display font-bold mb-8">Active Delivery</h2>
+            <div id="activeDelivery" class="text-white/50">No active delivery at the moment.</div>
+        </section>
+
+        <!-- History -->
+        <section id="history" class="section">
+            <h2 class="text-3xl font-display font-bold mb-8">Delivery History</h2>
+            <div class="bg-darkElevated rounded-xl overflow-hidden border border-white/5">
+                <table class="w-full text-left">
+                    <thead class="bg-white/5 text-white/50 text-sm">
+                        <tr>
+                            <th class="p-4 font-medium">Order ID</th>
+                            <th class="p-4 font-medium">Date</th>
+                            <th class="p-4 font-medium">Customer</th>
+                            <th class="p-4 font-medium">Address</th>
+                            <th class="p-4 font-medium">Earnings</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable" class="divide-y divide-white/5"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Salary -->
+        <section id="salary" class="section">
+            <h2 class="text-3xl font-display font-bold mb-8">Monthly Salary</h2>
+            <div class="bg-darkElevated rounded-xl overflow-hidden border border-white/5">
+                <table class="w-full text-left">
+                    <thead class="bg-white/5 text-white/50 text-sm">
+                        <tr>
+                            <th class="p-4 font-medium">Month</th>
+                            <th class="p-4 font-medium">Deliveries</th>
+                            <th class="p-4 font-medium">Earnings (LKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salaryTable" class="divide-y divide-white/5"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reviews -->
+        <section id="reviews" class="section">
+            <h2 class="text-3xl font-display font-bold mb-8">Customer Reviews</h2>
+            <div id="reviewsList" class="grid md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Profile -->
+        <section id="profile" class="section">
+            <h2 class="text-3xl font-display font-bold mb-8">My Profile</h2>
+            <div class="stat-card max-w-2xl" id="profileInfo">Loading...</div>
+        </section>
+    </main>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user || user.role !== 'rider') { window.location.href = 'authpage.html'; }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById(`nav-${id}`).classList.add('active');
+            if (id === 'requests') loadRequests();
+            if (id === 'active') loadActiveDelivery();
+            if (id === 'history') loadHistory();
+            if (id === 'salary') loadSalary();
+            if (id === 'reviews') loadReviews();
+            if (id === 'profile') loadProfile();
+        }
+
+        async function loadDashboard() {
+            try {
+                // Dummy data
+                const stats = { totalDeliveries: 124, totalEarnings: 45000, pendingDeliveries: 2, rating: 4.8 };
+                document.getElementById('stat-deliveries').textContent = stats.totalDeliveries;
+                document.getElementById('stat-earnings').textContent = Number(stats.totalEarnings * 0.08).toLocaleString(); // 8% commission
+                document.getElementById('stat-pending').textContent = stats.pendingDeliveries;
+                document.getElementById('stat-rating').textContent = stats.rating;
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadRequests() {
+            try {
+                const list = document.getElementById('requestsList');
+                // Dummy data
+                const orders = [
+                    { id: 1042, status: 'confirmed', address: '42 Galle Road', city: 'Colombo 03', customer_name: 'Alex Smith', total: 4850 },
+                    { id: 1045, status: 'preparing', address: '15 Park Street', city: 'Colombo 02', customer_name: 'Sarah Jane', total: 2450 }
+                ];
+                
+                list.innerHTML = orders.map(o => `
+                    <div class="delivery-card flex justify-between items-center">
+                        <div>
+                            <div class="font-bold text-lg mb-1">Order #ORD-${String(o.id).padStart(4,'0')}</div>
+                            <div class="text-white/70 text-sm mb-1"><i class="fa-solid fa-map-marker-alt text-gold mr-2"></i> ${o.address}, ${o.city}</div>
+                            <div class="text-white/50 text-sm">Customer: ${o.customer_name} • Total: LKR ${o.total.toLocaleString()}</div>
+                        </div>
+                        <button onclick="acceptOrder(${o.id})" class="btn btn-gold">Accept Delivery</button>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function acceptOrder(id) {
+            alert('Delivery accepted!'); 
+            loadRequests(); 
+            loadDashboard();
+        }
+
+        async function loadActiveDelivery() {
+            try {
+                const container = document.getElementById('activeDelivery');
+                // Dummy data
+                const active = { id: 1039, status: 'out_for_delivery', customer_name: 'David Parker', phone: '+94 77 987 6543', address: '88 Pearl Ave', city: 'Colombo 04' };
+                
+                container.innerHTML = `
+                    <div class="stat-card">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <div class="text-gold font-bold text-xl mb-1">#ORD-${String(active.id).padStart(4,'0')}</div>
+                                <div class="status-badge status-active inline-block">Out for Delivery</div>
+                            </div>
+                            <button onclick="completeOrder(${active.id})" class="btn bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6"><i class="fa-solid fa-check mr-2"></i> Mark Delivered</button>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="text-white/50 text-sm uppercase tracking-wider mb-2">Customer</h4>
+                                <div class="font-medium">${active.customer_name}</div>
+                                <div><i class="fa-solid fa-phone text-gold text-sm mr-2"></i> ${active.phone}</div>
+                            </div>
+                            <div>
+                                <h4 class="text-white/50 text-sm uppercase tracking-wider mb-2">Destination</h4>
+                                <div class="font-medium">${active.address}</div>
+                                <div>${active.city}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        async function completeOrder(id) {
+            if(!confirm('Confirm order delivered?')) return;
+            alert('Order delivered!'); 
+            loadActiveDelivery(); 
+            loadDashboard();
+        }
+
+        async function loadHistory() {
+            try {
+                const tbody = document.getElementById('historyTable');
+                // Dummy data
+                const orders = [
+                    { id: 1021, created_at: new Date().getTime() - 86400000, customer_name: 'Emma Watson', city: 'Colombo 05', total: 3200 },
+                    { id: 1018, created_at: new Date().getTime() - 172800000, customer_name: 'Michael Bay', city: 'Colombo 03', total: 5400 },
+                    { id: 1015, created_at: new Date().getTime() - 259200000, customer_name: 'Chris Evans', city: 'Colombo 07', total: 2800 }
+                ];
+                
+                tbody.innerHTML = orders.map(o => `
+                    <tr class="hover:bg-white/5">
+                        <td class="p-4">#ORD-${String(o.id).padStart(4,'0')}</td>
+                        <td class="p-4">${new Date(o.created_at).toLocaleDateString()}</td>
+                        <td class="p-4">${o.customer_name}</td>
+                        <td class="p-4">${o.city}</td>
+                        <td class="p-4 text-gold font-medium">LKR ${(o.total * 0.08).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadSalary() {
+            try {
+                const tbody = document.getElementById('salaryTable');
+                // Dummy data
+                const salary = [
+                    { month: 'July 2026', deliveries: 42, earnings: 18500 },
+                    { month: 'June 2026', deliveries: 38, earnings: 16200 },
+                    { month: 'May 2026', deliveries: 44, earnings: 19800 }
+                ];
+                
+                tbody.innerHTML = salary.map(s => `
+                    <tr class="hover:bg-white/5">
+                        <td class="p-4 font-medium">${s.month}</td>
+                        <td class="p-4">${s.deliveries}</td>
+                        <td class="p-4 text-green-400 font-bold">LKR ${s.earnings.toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadReviews() {
+            try {
+                const list = document.getElementById('reviewsList');
+                // Dummy data
+                const reviews = [
+                    { customer: 'Emma Watson', rating: 5, comment: 'Very polite and fast delivery!' },
+                    { customer: 'Michael Bay', rating: 4, comment: 'Good service.' },
+                    { customer: 'Chris Evans', rating: 5, comment: 'Arrived hot and on time.' }
+                ];
+                
+                list.innerHTML = reviews.map(r => `
+                    <div class="stat-card">
+                        <div class="flex justify-between mb-3">
+                            <div class="font-medium">${r.customer}</div>
+                            <div class="text-yellow-400">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                        </div>
+                        <p class="text-white/70 text-sm">"${r.comment}"</p>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadProfile() {
+            try {
+                // Dummy data
+                const r = { name: 'Jhone', email: 'jhone@rt.com', phone: '+94 77 123 4567', vehicle_type: 'Motorcycle' };
+                document.getElementById('profileInfo').innerHTML = `
+                    <div class="grid grid-cols-2 gap-y-6">
+                        <div><div class="text-white/50 text-sm mb-1">Name</div><div class="font-medium">${r.name}</div></div>
+                        <div><div class="text-white/50 text-sm mb-1">Email</div><div class="font-medium">${r.email}</div></div>
+                        <div><div class="text-white/50 text-sm mb-1">Phone</div><div class="font-medium">${r.phone || '-'}</div></div>
+                        <div><div class="text-white/50 text-sm mb-1">Vehicle</div><div class="font-medium">${r.vehicle_type || '-'}</div></div>
+                        <div><div class="text-white/50 text-sm mb-1">Status</div><div class="status-badge status-completed inline-block">Active Rider</div></div>
+                    </div>
+                `;
+            } catch (e) { console.error(e); }
+        }
+
+        function logout() { localStorage.removeItem('user'); window.location.href = 'authpage.html'; }
+
+        // Init
+        loadDashboard();
+    </script>
+</body>
+</html>

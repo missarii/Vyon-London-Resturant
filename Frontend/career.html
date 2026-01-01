@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Careers — Join Our Delivery Team</title>
+    <meta name="description" content="Join Vyon London as a delivery rider. Apply today and become part of our premium team.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: '#9f1239', primaryDark: '#7c0a2e', primaryLight: '#be185d', gold: '#c9a96e', goldDark: '#a88a4f', dark: '#0f0f0f', darkElevated: '#1a1a1a' }, fontFamily: { display: ['Playfair Display', 'serif'], body: ['Inter', 'sans-serif'] } } } }
+    </script>
+    <style>
+        :root { --primary: #9f1239; --gold: #c9a96e; --dark: #0f0f0f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0f0f0f; color: #f5f5f5; min-height: 100vh; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0f0f0f; } ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        .glass-header { background: rgba(15,15,15,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .form-input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; transition: all 0.3s ease; width: 100%; padding: 0.875rem 1.25rem; border-radius: 0.75rem; font-size: 0.875rem; font-family: 'Inter', sans-serif; }
+        .form-input:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.08); box-shadow: 0 0 0 3px rgba(201,169,110,0.1); }
+        .form-input::placeholder { color: rgba(255,255,255,0.3); }
+        .form-input option { background: #1a1a1a; color: #fff; }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .upload-zone { border: 2px dashed rgba(255,255,255,0.1); border-radius: 0.75rem; padding: 2rem; text-align: center; transition: all 0.3s ease; cursor: pointer; background: rgba(255,255,255,0.02); }
+        .upload-zone:hover, .upload-zone.dragover { border-color: var(--gold); background: rgba(201,169,110,0.05); }
+        .btn-primary { background: var(--gold); color: #0f0f0f; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: none; cursor: pointer; transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.6s ease; }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(201,169,110,0.4); }
+        .btn-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(0,0,0,0.2); border-top-color: #0f0f0f; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 0.5rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .perk-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 1.25rem; transition: all 0.3s ease; }
+        .perk-card:hover { border-color: rgba(201,169,110,0.2); transform: translateY(-3px); }
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(26,26,26,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); padding: 1rem 2rem; border-radius: 1rem; display: flex; align-items: center; gap: 0.75rem; color: #fff; font-weight: 500; z-index: 1000; opacity: 0; transition: all 0.5s ease; min-width: 280px; justify-content: center; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .section-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+        .gold-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); border-radius: 2px; }
+        .time-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); cursor: pointer; transition: all 0.3s ease; font-size: 0.85rem; color: rgba(255,255,255,0.6); user-select: none; }
+        .time-chip.selected { border-color: var(--gold); background: rgba(201,169,110,0.1); color: var(--gold); }
+        .photo-preview { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); }
+        .success-screen { position: fixed; inset: 0; background: rgba(15,15,15,0.97); backdrop-filter: blur(20px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+        .success-screen.show { opacity: 1; pointer-events: all; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass-header fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center py-4">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg group-hover:scale-110 transition-transform">V</div>
+                    <div class="hidden sm:block">
+                        <div class="font-display font-bold text-lg text-white leading-tight">Vyon</div>
+                        <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                    </div>
+                </a>
+                <a href="index.html" class="text-white/60 hover:text-gold transition-colors text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <div class="relative pt-24 pb-16 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-gold/5 pointer-events-none"></div>
+        <div class="absolute top-20 right-0 w-96 h-96 bg-primary/8 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-gold/5 rounded-full blur-3xl"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <div class="section-label mb-4">Careers at Vyon London</div>
+            <h1 class="font-display text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                Join Our <span style="background: linear-gradient(135deg, #c9a96e, #fff, #c9a96e); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Delivery Team</span>
+            </h1>
+            <div class="gold-divider mx-auto mb-6"></div>
+            <p class="text-white/50 text-lg max-w-2xl mx-auto leading-relaxed">
+                Become a Vyon London delivery rider and be part of our premium food delivery experience. Flexible hours, great earnings, and a team that values you.
+            </p>
+        </div>
+    </div>
+
+    <!-- Perks -->
+    <div class="max-w-5xl mx-auto px-6 pb-16">
+        <div class="grid md:grid-cols-4 gap-4 mb-16">
+            <div class="perk-card p-6 text-center">
+                <i class="fa-solid fa-clock text-gold text-2xl mb-3"></i>
+                <h3 class="font-semibold text-white mb-1">Flexible Hours</h3>
+                <p class="text-white/40 text-sm">Work when you want, as much as you want</p>
+            </div>
+            <div class="perk-card p-6 text-center">
+                <i class="fa-solid fa-sack-dollar text-gold text-2xl mb-3"></i>
+                <h3 class="font-semibold text-white mb-1">Great Earnings</h3>
+                <p class="text-white/40 text-sm">Competitive pay + tips on every delivery</p>
+            </div>
+            <div class="perk-card p-6 text-center">
+                <i class="fa-solid fa-shield-halved text-gold text-2xl mb-3"></i>
+                <h3 class="font-semibold text-white mb-1">Full Support</h3>
+                <p class="text-white/40 text-sm">24/7 admin support and rider assistance</p>
+            </div>
+            <div class="perk-card p-6 text-center">
+                <i class="fa-solid fa-chart-line text-gold text-2xl mb-3"></i>
+                <h3 class="font-semibold text-white mb-1">Career Growth</h3>
+                <p class="text-white/40 text-sm">Performance bonuses and promotions</p>
+            </div>
+        </div>
+
+        <!-- Application Form -->
+        <div class="bg-darkElevated/70 border border-white/5 rounded-3xl p-8 md:p-12 backdrop-blur-sm">
+            <div class="mb-8">
+                <h2 class="font-display text-3xl font-bold text-white mb-2">Rider Application Form</h2>
+                <div class="gold-divider mt-4"></div>
+                <p class="text-white/40 text-sm mt-4">All fields marked with * are required. Your application will be reviewed within 2-3 business days.</p>
+            </div>
+
+            <form id="careerForm" class="space-y-6" enctype="multipart/form-data">
+
+                <!-- Personal Info -->
+                <div>
+                    <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary/30 flex items-center justify-center text-sm text-gold">1</span>
+                        Personal Information
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" id="rName" class="form-input" placeholder="Enter your full name" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" id="rEmail" class="form-input" placeholder="you@example.com" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Phone Number *</label>
+                            <input type="tel" id="rPhone" class="form-input" placeholder="+94 77 123 4567" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Age *</label>
+                            <input type="number" id="rAge" min="18" max="65" class="form-input" placeholder="Your age (18-65)" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Gender *</label>
+                            <select id="rGender" class="form-input" required>
+                                <option value="">Select gender...</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="prefer_not_to_say">Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">National ID Card Number *</label>
+                            <input type="text" id="rNationalId" class="form-input" placeholder="e.g. 901234567V" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Info -->
+                <div>
+                    <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary/30 flex items-center justify-center text-sm text-gold">2</span>
+                        Vehicle Information
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="form-label">Vehicle Type *</label>
+                            <select id="rVehicle" class="form-input" required>
+                                <option value="">Select vehicle type...</option>
+                                <option value="Bicycle">🚲 Bicycle</option>
+                                <option value="Motorcycle">🏍️ Motorcycle</option>
+                                <option value="Car">🚗 Car</option>
+                                <option value="Van">🚐 Van</option>
+                                <option value="Electric Scooter">🛵 Electric Scooter</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Vehicle Insurance ID</label>
+                            <input type="text" id="rInsurance" class="form-input" placeholder="Insurance policy number (optional)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Availability -->
+                <div>
+                    <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary/30 flex items-center justify-center text-sm text-gold">3</span>
+                        Available Times *
+                    </h3>
+                    <p class="text-white/40 text-sm mb-4">Select all time slots when you're available to deliver:</p>
+                    <div class="flex flex-wrap gap-3" id="timeChips">
+                        <div class="time-chip" onclick="toggleTime(this, 'Morning (6AM-12PM)')">☀️ Morning (6AM-12PM)</div>
+                        <div class="time-chip" onclick="toggleTime(this, 'Afternoon (12PM-5PM)')">🌤️ Afternoon (12PM-5PM)</div>
+                        <div class="time-chip" onclick="toggleTime(this, 'Evening (5PM-9PM)')">🌆 Evening (5PM-9PM)</div>
+                        <div class="time-chip" onclick="toggleTime(this, 'Night (9PM-12AM)')">🌙 Night (9PM-12AM)</div>
+                        <div class="time-chip" onclick="toggleTime(this, 'Weekends Only')">📅 Weekends Only</div>
+                        <div class="time-chip" onclick="toggleTime(this, 'Full Time')">⚡ Full Time</div>
+                    </div>
+                    <div id="timeError" class="text-red-400 text-xs mt-2 hidden">Please select at least one availability slot</div>
+                </div>
+
+                <!-- Documents -->
+                <div>
+                    <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary/30 flex items-center justify-center text-sm text-gold">4</span>
+                        Documents & Photos
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Photos -->
+                        <div>
+                            <label class="form-label">Your Photo(s) * <span class="text-white/30 font-normal normal-case">(min. 1 required)</span></label>
+                            <div class="upload-zone" id="photoZone" onclick="document.getElementById('photoInput').click()">
+                                <i class="fa-solid fa-camera text-gold text-3xl mb-3"></i>
+                                <p class="text-white/50 text-sm mb-1">Click to upload photos</p>
+                                <p class="text-white/25 text-xs">JPG, PNG, WEBP — Max 10MB each</p>
+                            </div>
+                            <input type="file" id="photoInput" multiple accept="image/*" class="hidden" onchange="handlePhotoSelect(this)">
+                            <div id="photoPreview" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                        <!-- Police Report -->
+                        <div>
+                            <label class="form-label">Police Report <span class="text-white/30 font-normal normal-case">(PDF — optional)</span></label>
+                            <div class="upload-zone" id="pdfZone" onclick="document.getElementById('pdfInput').click()">
+                                <i class="fa-solid fa-file-pdf text-gold text-3xl mb-3"></i>
+                                <p class="text-white/50 text-sm mb-1">Click to upload PDF</p>
+                                <p class="text-white/25 text-xs">PDF only — Max 10MB</p>
+                            </div>
+                            <input type="file" id="pdfInput" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfSelect(this)">
+                            <div id="pdfName" class="text-white/40 text-xs mt-2 hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="pt-4 border-t border-white/5">
+                    <div class="flex items-start gap-3 mb-6">
+                        <input type="checkbox" id="agreeTerms" class="mt-1 w-4 h-4 accent-gold" required>
+                        <label for="agreeTerms" class="text-white/50 text-sm leading-relaxed">
+                            I confirm that all information provided is accurate and I agree to Vyon London's 
+                            <a href="#" class="text-gold hover:underline">Terms of Service</a> and 
+                            <a href="#" class="text-gold hover:underline">Privacy Policy</a>. I understand that my application will be reviewed and I will be contacted via email.
+                        </label>
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn-primary w-full py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Submit Application</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="success-screen" id="successScreen">
+        <div class="text-center px-8 max-w-md">
+            <div class="w-24 h-24 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-6">
+                <i class="fa-solid fa-check text-gold text-4xl"></i>
+            </div>
+            <h2 class="font-display text-4xl font-bold text-white mb-4">Application Submitted!</h2>
+            <div class="gold-divider mx-auto mb-6"></div>
+            <p class="text-white/60 mb-2">Thank you for applying to join the Vyon London team!</p>
+            <p class="text-white/40 text-sm mb-8">We'll review your application and contact you via email within 2-3 business days. Keep an eye on your inbox!</p>
+            <a href="index.html" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm">
+                <i class="fa-solid fa-home"></i> Back to Home
+            </a>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-check text-gold"></i>
+        <span id="toastMsg">Message</span>
+    </div>
+
+    <script>
+        let selectedTimes = [];
+        let photoFiles = [];
+        let pdfFile = null;
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.style.borderColor = isError ? 'rgba(239,68,68,0.3)' : 'rgba(201,169,110,0.3)';
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 4000);
+        }
+
+        function toggleTime(el, time) {
+            if (el.classList.contains('selected')) {
+                el.classList.remove('selected');
+                selectedTimes = selectedTimes.filter(t => t !== time);
+            } else {
+                el.classList.add('selected');
+                selectedTimes.push(time);
+            }
+            document.getElementById('timeError').classList.toggle('hidden', selectedTimes.length > 0);
+        }
+
+        function handlePhotoSelect(input) {
+            const files = Array.from(input.files);
+            photoFiles = [...photoFiles, ...files].slice(0, 5);
+            renderPhotoPreviews();
+        }
+
+        function renderPhotoPreviews() {
+            const container = document.getElementById('photoPreview');
+            container.innerHTML = '';
+            photoFiles.forEach((file, i) => {
+                const url = URL.createObjectURL(file);
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative';
+                wrapper.innerHTML = `
+                    <img src="${url}" class="photo-preview">
+                    <button type="button" onclick="removePhoto(${i})" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full text-white text-xs flex items-center justify-center">×</button>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function removePhoto(index) {
+            photoFiles.splice(index, 1);
+            renderPhotoPreviews();
+        }
+
+        function handlePdfSelect(input) {
+            pdfFile = input.files[0];
+            if (pdfFile) {
+                const el = document.getElementById('pdfName');
+                el.textContent = '📄 ' + pdfFile.name;
+                el.classList.remove('hidden');
+                document.getElementById('pdfZone').style.borderColor = '#c9a96e';
+            }
+        }
+
+        document.getElementById('careerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validate times
+            if (selectedTimes.length === 0) {
+                document.getElementById('timeError').classList.remove('hidden');
+                showToast('Please select at least one availability slot', true);
+                return;
+            }
+
+            // Validate photos
+            if (photoFiles.length === 0) {
+                showToast('Please upload at least one photo', true);
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span><span>Submitting...</span>';
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('rName').value.trim());
+            formData.append('email', document.getElementById('rEmail').value.trim());
+            formData.append('phone', document.getElementById('rPhone').value.trim());
+            formData.append('age', document.getElementById('rAge').value);
+            formData.append('gender', document.getElementById('rGender').value);
+            formData.append('national_id', document.getElementById('rNationalId').value.trim());
+            formData.append('vehicle_type', document.getElementById('rVehicle').value);
+            formData.append('vehicle_insurance_id', document.getElementById('rInsurance').value.trim());
+            selectedTimes.forEach(t => formData.append('available_times', t));
+            photoFiles.forEach(f => formData.append('photos', f));
+            if (pdfFile) formData.append('police_report', pdfFile);
+
+            try {
+                const response = await fetch('/api/careers/apply', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('successScreen').classList.add('show');
+                } else {
+                    showToast(data.message || 'Submission failed. Please try again.', true);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Submit Application</span>';
+                }
+            } catch (error) {
+                showToast('Connection error. Please try again.', true);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Submit Application</span>';
+            }
+        });
+
+        // Drag & Drop for photos
+        const photoZone = document.getElementById('photoZone');
+        photoZone.addEventListener('dragover', (e) => { e.preventDefault(); photoZone.classList.add('dragover'); });
+        photoZone.addEventListener('dragleave', () => photoZone.classList.remove('dragover'));
+        photoZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            photoZone.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            photoFiles = [...photoFiles, ...files].slice(0, 5);
+            renderPhotoPreviews();
+        });
+    </script>
+</body>
+</html>

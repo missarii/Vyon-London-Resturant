@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Login & Register</title>
+    <meta name="description" content="Login or create your Vyon London account">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239', primaryDark: '#7c0a2e', primaryLight: '#be185d',
+                        gold: '#c9a96e', goldDark: '#a88a4f', dark: '#0f0f0f', darkElevated: '#1a1a1a',
+                    },
+                    fontFamily: { display: ['Playfair Display', 'serif'], body: ['Inter', 'sans-serif'], elegant: ['Cormorant Garamond', 'serif'] },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root { --primary: #9f1239; --gold: #c9a96e; --dark: #0f0f0f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0f0f0f; color: #f5f5f5; overflow-x: hidden; min-height: 100vh; }
+        .auth-background { position: fixed; inset: 0; z-index: 1; }
+        .auth-background::before { content: ''; position: absolute; inset: 0; background-image: url('./Images/hero-bg.jpg'); background-size: cover; background-position: center; opacity: 0.35; z-index: 1; animation: parallaxMove 30s ease-in-out infinite; }
+        @keyframes parallaxMove { 0%, 100% { transform: scale(1.05) translateY(0); } 50% { transform: scale(1.1) translateY(-20px); } }
+        .auth-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,15,15,0.7) 0%, rgba(26,26,26,0.5) 50%, rgba(15,15,15,0.8) 100%); z-index: 2; }
+        .noise-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+        .auth-decoration { position: absolute; width: 400px; height: 400px; border-radius: 50%; filter: blur(120px); opacity: 0.15; z-index: 1; }
+        .decoration-1 { top: -150px; right: -150px; background: var(--primary); }
+        .decoration-2 { bottom: -150px; left: -150px; background: var(--gold); }
+        .glass-card { background: rgba(20,20,20,0.85); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 60px rgba(0,0,0,0.5); transition: all 0.4s ease; position: relative; z-index: 10; }
+        .glass-card:hover { border-color: rgba(201,169,110,0.2); box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(201,169,110,0.05); }
+        .auth-input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; transition: all 0.4s ease; font-weight: 500; }
+        .auth-input:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.08); box-shadow: 0 0 20px rgba(201,169,110,0.2); }
+        .auth-input::placeholder { color: rgba(255,255,255,0.3); }
+        .btn-primary { background: var(--gold); color: #0f0f0f; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden; }
+        .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.6s ease; }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(201,169,110,0.4); }
+        .tab-active { color: #0f0f0f; background: var(--gold); box-shadow: 0 4px 20px rgba(201,169,110,0.3); }
+        .tab-inactive { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.05); }
+        .gold-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); border-radius: 2px; }
+        @keyframes glowPulse { 0%, 100% { box-shadow: 0 0 20px rgba(201,169,110,0.2); } 50% { box-shadow: 0 0 50px rgba(201,169,110,0.4); } }
+        .auth-glow { animation: glowPulse 3s ease-in-out infinite; }
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(26,26,26,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); padding: 1rem 2rem; border-radius: 1rem; display: flex; align-items: center; gap: 0.75rem; color: #fff; font-weight: 500; z-index: 1000; opacity: 0; transition: all 0.5s cubic-bezier(0.4,0,0.2,1); box-shadow: 0 20px 40px rgba(0,0,0,0.4); min-width: 300px; justify-content: center; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .toast-icon.success { background: var(--gold); color: #0f0f0f; }
+        .toast-icon.error { background: #ef4444; color: #fff; }
+        .btn-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(0,0,0,0.2); border-top-color: #0f0f0f; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 0.5rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .otp-input { letter-spacing: 0.5em; text-align: center; font-size: 1.5rem; font-weight: 700; font-family: 'Playfair Display', serif; }
+        @media (max-width: 768px) { .auth-container { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="auth-background">
+        <div class="auth-overlay"></div>
+        <div class="auth-decoration decoration-1"></div>
+        <div class="auth-decoration decoration-2"></div>
+    </div>
+    <div class="noise-overlay"></div>
+    
+    <a href="index.html" class="fixed top-6 left-6 z-50 flex items-center gap-2 text-white/60 hover:text-gold transition-colors group">
+        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+        <span>Back to Home</span>
+    </a>
+    
+    <div class="min-h-screen flex items-center justify-center px-4 py-12 auth-container relative z-10">
+        <div class="glass-card rounded-3xl p-8 md:p-12 max-w-md w-full auth-glow">
+            
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <a href="index.html" class="inline-flex items-center gap-4 mb-4 group">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-3xl transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-primary/30">V</div>
+                    <div class="text-left">
+                        <div class="font-display font-bold text-3xl text-white tracking-wide">Vyon</div>
+                        <div class="text-sm text-gold tracking-[0.2em] uppercase font-medium">London</div>
+                    </div>
+                </a>
+                <div class="gold-divider mx-auto"></div>
+            </div>
+
+            <!-- Tab Switch -->
+            <div class="flex justify-center gap-2 mb-8">
+                <button id="loginTab" class="tab-active px-6 py-2.5 rounded-full text-sm font-semibold transition-all" onclick="switchTab('login')">Sign In</button>
+                <button id="registerTab" class="tab-inactive px-6 py-2.5 rounded-full text-sm font-semibold transition-all" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Email Address</label>
+                    <input type="email" id="loginEmail" class="auth-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="you@example.com" required>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Password</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" class="auth-input w-full px-5 py-3.5 rounded-xl text-sm pr-12" placeholder="Enter your password" required>
+                        <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-gold transition-colors" onclick="togglePassword('loginPassword', this)">
+                            <i class="fa-regular fa-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-white/60 text-sm cursor-pointer hover:text-white/80 transition-colors">
+                        <input type="checkbox" class="w-4 h-4 rounded accent-gold"> Remember me
+                    </label>
+                    <a href="#" class="text-gold text-sm hover:underline hover:text-gold/80 transition-colors">Forgot password?</a>
+                </div>
+                <button type="submit" id="loginBtn" class="btn-primary w-full py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- REGISTER FORM (Step 1: Details) -->
+            <form id="registerForm" class="space-y-5 hidden">
+                <div class="bg-gold/10 border border-gold/20 rounded-xl p-3 text-center mb-2">
+                    <p class="text-gold text-xs font-medium">📧 We'll send a verification code to your email</p>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Full Name</label>
+                    <input type="text" id="registerName" class="auth-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="John Doe" required>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Email Address</label>
+                    <input type="email" id="registerEmail" class="auth-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="you@example.com" required>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Password</label>
+                    <div class="relative">
+                        <input type="password" id="registerPassword" class="auth-input w-full px-5 py-3.5 rounded-xl text-sm pr-12" placeholder="Create a password" required>
+                        <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-gold transition-colors" onclick="togglePassword('registerPassword', this)">
+                            <i class="fa-regular fa-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Confirm Password</label>
+                    <div class="relative">
+                        <input type="password" id="confirmPassword" class="auth-input w-full px-5 py-3.5 rounded-xl text-sm pr-12" placeholder="Confirm your password" required>
+                        <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-gold transition-colors" onclick="togglePassword('confirmPassword', this)">
+                            <i class="fa-regular fa-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" id="registerBtn" class="btn-primary w-full py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                    <span>Send Verification Code</span>
+                    <i class="fa-solid fa-envelope"></i>
+                </button>
+            </form>
+
+            <!-- OTP VERIFICATION FORM (Step 2) -->
+            <div id="otpForm" class="space-y-6 hidden">
+                <div class="text-center">
+                    <div class="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-envelope-open text-gold text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-2">Check Your Email</h3>
+                    <p class="text-white/50 text-sm">We sent a 6-digit code to <span id="otpEmailDisplay" class="text-gold font-semibold"></span></p>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium text-center">Enter Verification Code</label>
+                    <input type="text" id="otpInput" maxlength="6" class="auth-input otp-input w-full px-5 py-4 rounded-xl" placeholder="000000" autocomplete="one-time-code">
+                </div>
+                <button type="button" id="verifyOtpBtn" onclick="verifyOTP()" class="btn-primary w-full py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                    <span>Verify & Create Account</span>
+                    <i class="fa-solid fa-check"></i>
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="resendOTP()" class="text-white/40 text-sm hover:text-gold transition-colors" id="resendBtn">
+                        Didn't receive it? <span class="text-gold font-medium">Resend Code</span>
+                    </button>
+                </div>
+                <button type="button" onclick="switchTab('register')" class="w-full text-white/40 text-sm hover:text-white/70 transition-colors text-center">
+                    ← Back to registration
+                </button>
+            </div>
+
+        </div>
+    </div>
+    
+    <div id="toast" class="toast">
+        <div id="toastIcon" class="toast-icon success"><i class="fa-solid fa-check"></i></div>
+        <span id="toastMessage">Message here</span>
+    </div>
+    
+    <script>
+        let pendingEmail = '';
+        let pendingName = '';
+
+        function switchTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const otpForm = document.getElementById('otpForm');
+
+            otpForm.classList.add('hidden');
+
+            if (tab === 'login') {
+                loginTab.className = 'tab-active px-6 py-2.5 rounded-full text-sm font-semibold transition-all';
+                registerTab.className = 'tab-inactive px-6 py-2.5 rounded-full text-sm font-semibold transition-all';
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                loginTab.className = 'tab-inactive px-6 py-2.5 rounded-full text-sm font-semibold transition-all';
+                registerTab.className = 'tab-active px-6 py-2.5 rounded-full text-sm font-semibold transition-all';
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+            }
+        }
+
+        function togglePassword(fieldId, btn) {
+            const field = document.getElementById(fieldId);
+            const icon = btn.querySelector('i');
+            if (field.type === 'password') { field.type = 'text'; icon.className = 'fa-regular fa-eye-slash text-lg'; }
+            else { field.type = 'password'; icon.className = 'fa-regular fa-eye text-lg'; }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            toastMessage.textContent = message;
+            if (isError) {
+                toastIcon.className = 'toast-icon error';
+                toastIcon.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
+                toast.style.borderColor = 'rgba(239,68,68,0.3)';
+            } else {
+                toastIcon.className = 'toast-icon success';
+                toastIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                toast.style.borderColor = 'rgba(201,169,110,0.3)';
+            }
+            toast.classList.add('show');
+            if (window.toastTimeout) clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        function setButtonLoading(btn, loading, text = '') {
+            const span = btn.querySelector('span');
+            const icon = btn.querySelector('i');
+            if (loading) {
+                btn.disabled = true;
+                btn.style.opacity = '0.8';
+                span.innerHTML = '<span class="btn-spinner"></span>' + (text || span.textContent);
+                if (icon) icon.style.display = 'none';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                const spinner = btn.querySelector('.btn-spinner');
+                if (spinner) spinner.remove();
+                if (icon) icon.style.display = '';
+            }
+        }
+
+        // LOGIN HANDLER
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const loginBtn = document.getElementById('loginBtn');
+            if (!email || !password) { showToast('Please fill in all fields', true); return; }
+            setButtonLoading(loginBtn, true);
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                setButtonLoading(loginBtn, false);
+                if (data.success) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast('Welcome back, ' + data.user.name.split(' ')[0] + '! Redirecting...');
+                    setTimeout(() => {
+                        if (data.user.role === 'admin') window.location.href = 'admin.html';
+                        else if (data.user.role === 'rider') window.location.href = 'rider-dashboard.html';
+                        else {
+                            const pendingItem = localStorage.getItem('pendingCartItem');
+                            if (pendingItem) {
+                                localStorage.removeItem('pendingCartItem');
+                                const item = JSON.parse(pendingItem);
+                                window.location.href = 'index.html?add=' + encodeURIComponent(item.name);
+                            } else {
+                                window.location.href = 'index.html';
+                            }
+                        }
+                    }, 1500);
+                } else {
+                    showToast(data.message || 'Invalid email or password', true);
+                }
+            } catch (error) {
+                setButtonLoading(loginBtn, false);
+                showToast('Connection error. Please try again.', true);
+            }
+        });
+
+        // REGISTER HANDLER (Step 1: Send OTP)
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const registerBtn = document.getElementById('registerBtn');
+
+            if (!name || !email || !password || !confirmPassword) { showToast('Please fill in all fields', true); return; }
+            if (password !== confirmPassword) { showToast('Passwords do not match', true); return; }
+            if (password.length < 6) { showToast('Password must be at least 6 characters', true); return; }
+
+            setButtonLoading(registerBtn, true, 'Sending Code...');
+            try {
+                const response = await fetch('/api/auth/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await response.json();
+                setButtonLoading(registerBtn, false);
+                if (data.success) {
+                    pendingEmail = email;
+                    pendingName = name;
+                    // Show OTP form
+                    document.getElementById('registerForm').classList.add('hidden');
+                    document.getElementById('otpForm').classList.remove('hidden');
+                    document.getElementById('otpEmailDisplay').textContent = email;
+                    showToast('Verification code sent! Check your email.');
+                } else {
+                    showToast(data.message || 'Failed to send OTP', true);
+                }
+            } catch (error) {
+                setButtonLoading(registerBtn, false);
+                showToast('Connection error. Please try again.', true);
+            }
+        });
+
+        // OTP VERIFICATION
+        async function verifyOTP() {
+            const otp = document.getElementById('otpInput').value.trim();
+            const verifyBtn = document.getElementById('verifyOtpBtn');
+            if (!otp || otp.length !== 6) { showToast('Please enter the 6-digit code', true); return; }
+
+            setButtonLoading(verifyBtn, true, 'Verifying...');
+            try {
+                const response = await fetch('/api/auth/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: pendingEmail, otp })
+                });
+                const data = await response.json();
+                setButtonLoading(verifyBtn, false);
+                if (data.success) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast('🎉 Account created! Welcome to Vyon London!');
+                    setTimeout(() => window.location.href = 'index.html', 1800);
+                } else {
+                    showToast(data.message || 'Invalid code. Please try again.', true);
+                }
+            } catch (error) {
+                setButtonLoading(verifyBtn, false);
+                showToast('Connection error. Please try again.', true);
+            }
+        }
+
+        // Allow Enter key in OTP input
+        document.getElementById('otpInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') verifyOTP();
+        });
+
+        // RESEND OTP
+        async function resendOTP() {
+            if (!pendingEmail) { showToast('Please restart registration', true); return; }
+            const btn = document.getElementById('resendBtn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            const password = document.getElementById('registerPassword').value;
+            try {
+                const response = await fetch('/api/auth/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: pendingName, email: pendingEmail, password })
+                });
+                const data = await response.json();
+                if (data.success) showToast('New code sent! Check your email.');
+                else showToast(data.message || 'Failed to resend', true);
+            } catch (error) {
+                showToast('Connection error.', true);
+            }
+            // Cooldown 30s
+            let seconds = 30;
+            const interval = setInterval(() => {
+                btn.innerHTML = `Resend in ${seconds}s`;
+                seconds--;
+                if (seconds < 0) {
+                    clearInterval(interval);
+                    btn.disabled = false;
+                    btn.innerHTML = 'Didn\'t receive it? <span class="text-gold font-medium">Resend Code</span>';
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

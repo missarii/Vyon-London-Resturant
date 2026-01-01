@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Employee Entry</title>
+    <meta name="description" content="Employee Attendance - Face Detection Entry">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;400;500;600;700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239',
+                        primaryDark: '#7c0a2e',
+                        primaryLight: '#be185d',
+                        gold: '#c9a96e',
+                        goldDark: '#a88a4f',
+                        dark: '#0f0f0f',
+                        darkElevated: '#1a1a1a',
+                        darkSurface: '#242424',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        elegant: ['Cormorant Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #9f1239;
+            --gold: #c9a96e;
+            --dark: #0f0f0f;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 50%, #0f0f0f 100%);
+            color: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        
+        #camera-feed {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 1rem;
+            background: #000;
+        }
+        
+        .detection-box {
+            position: absolute;
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.5);
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-indicator.online { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+        .status-indicator.offline { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+        
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1a1a1a; border: 1px solid rgba(201, 169, 110, 0.3);
+            padding: 1rem 2rem; border-radius: 1rem;
+            color: #fff; font-weight: 500; z-index: 1000;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+            100% { transform: scale(0.8); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-darkElevated border-r border-white/10 p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg">
+                        V
+                    </div>
+                    <div>
+                        <div class="font-display font-bold text-lg text-white">Vyon</div>
+                        <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                    </div>
+                </div>
+                
+                <nav class="space-y-2">
+                    <div onclick="window.location.href='/admin'" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div onclick="loadEmployees()" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70 active">
+                        <i class="fa-solid fa-user-clock w-5"></i>
+                        <span>Attendance Entry</span>
+                    </div>
+                </nav>
+            </div>
+            <button onclick="logout()" class="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-white/5 rounded-lg transition-all w-full text-left">
+                <i class="fa-solid fa-sign-out-alt w-5"></i>
+                <span>Logout</span>
+            </button>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="font-display text-3xl font-bold text-white">Employee Attendance</h1>
+                    <p class="text-white/50">Face Detection Entry System</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="current-time" class="text-white/60 text-sm"></div>
+                </div>
+            </header>
+            
+            <!-- Camera Section -->
+            <div class="glass-card rounded-2xl p-8 mb-8">
+                <div class="text-center mb-6">
+                    <h2 class="font-display text-xl font-semibold text-white mb-2">Face Detection Entry</h2>
+                    <p class="text-white/50 text-sm">Position your face in front of the camera for attendance marking</p>
+                </div>
+                
+                <div class="relative inline-block w-full max-w-md mx-auto">
+                    <video id="camera-feed" autoplay playsinline></video>
+                    <canvas id="face-canvas" class="absolute top-0 left-0 w-full h-full pointer-events-none hidden"></canvas>
+                    
+                    <div class="flex items-center justify-center mt-4">
+                        <div class="flex items-center gap-2 text-white/60 text-sm">
+                            <div id="detection-status" class="status-indicator offline"></div>
+                            <span id="status-text">Camera Off</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 justify-center mt-6">
+                    <button id="start-btn" onclick="startCamera()" class="btn-primary px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-video"></i> Start Camera
+                    </button>
+                    <button id="stop-btn" onclick="stopCamera()" class="hidden bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-video-slash"></i> Stop Camera
+                    </button>
+                    <button id="capture-btn" onclick="captureAndDetect()" class="hidden bg-gold/20 hover:bg-gold/30 text-gold px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i> Capture & Detect
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Employee ID Modal -->
+            <div id="id-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden">
+                <div class="glass-card rounded-3xl w-full max-w-md p-8 space-y-6">
+                    <h3 class="font-display text-2xl font-bold text-white">Enter Employee ID</h3>
+                    <p class="text-white/60 text-sm">Please enter your assigned employee ID to mark attendance</p>
+                    
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">Employee ID</label>
+                        <input type="text" id="employee-id-input" placeholder="e.g., ID-1" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-gold outline-none">
+                        <div id="employee-suggestion" class="text-xs text-gold/60 mt-2 hidden"></div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button onclick="closeIdModal()" class="flex-1 bg-white/5 hover:bg-white/10 text-white/70 py-2.5 rounded-xl font-medium">Cancel</button>
+                        <button onclick="markAttendance()" class="flex-1 btn-primary py-2.5 rounded-xl font-bold">Mark Attendance</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Today's Attendance Summary -->
+            <div class="glass-card rounded-2xl p-8">
+                <h2 class="font-display text-xl font-semibold text-white mb-6">Today's Attendance Summary</h2>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-white/10 text-white/60 uppercase tracking-wider">
+                                <th class="px-4 py-3 text-left">Employee</th>
+                                <th class="px-4 py-3 text-left">Employee ID</th>
+                                <th class="px-4 py-3 text-left">Sign In</th>
+                                <th class="px-4 py-3 text-left">Sign Out</th>
+                                <th class="px-4 py-3 text-left">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-summary-body" class="divide-y divide-white/5">
+                            <tr><td colspan="5" class="text-center text-white/30 py-10">Loading attendance...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Attendance marked successfully</div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script>
+        let video = document.getElementById('camera-feed');
+        let canvas = document.getElementById('face-canvas');
+        let stream = null;
+        let employees = [];
+        
+        // Check authentication
+        window.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || user.role !== 'admin') {
+                window.location.href = 'authpage.html';
+            }
+            loadEmployees();
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleString('en-GB', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        async function loadEmployees() {
+            try {
+                const response = await fetch('/api/entry/employees');
+                const data = await response.json();
+                if (data.success) {
+                    employees = data.employees;
+                    loadTodaysAttendance();
+                }
+            } catch (error) {
+                showToast('Failed to load employees');
+            }
+        }
+        
+        async function loadTodaysAttendance() {
+            try {
+                const response = await fetch('/api/entry/attendance/today');
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('attendance-summary-body');
+                    tbody.innerHTML = data.summary.map(record => {
+                        const statusColor = record.status === 'Signed In' ? 'text-green-400' : 'text-red-400';
+                        const signInTime = record.sign_in_time ? new Date(record.sign_in_time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '-';
+                        const signOutTime = record.sign_out_time ? new Date(record.sign_out_time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '-';
+                        
+                        return `
+                            <tr class="hover:bg-white/3 transition-colors">
+                                <td class="px-4 py-3 text-white font-medium">${record.name}</td>
+                                <td class="px-4 py-3 text-gold font-semibold">${record.employee_id}</td>
+                                <td class="px-4 py-3 text-white/80">${signInTime}</td>
+                                <td class="px-4 py-3 text-white/80">${signOutTime}</td>
+                                <td class="px-4 py-3">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}">
+                                        ${record.status}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                document.getElementById('attendance-summary-body').innerHTML = 
+                    '<tr><td colspan="5" class="text-center text-red-400 py-8">Failed to load attendance</td></tr>';
+            }
+        }
+        
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480 } 
+                });
+                video.srcObject = stream;
+                document.getElementById('start-btn').classList.add('hidden');
+                document.getElementById('stop-btn').classList.remove('hidden');
+                document.getElementById('capture-btn').classList.remove('hidden');
+                document.getElementById('detection-status').classList.remove('offline');
+                document.getElementById('detection-status').classList.add('online');
+                document.getElementById('status-text').textContent = 'Camera Ready';
+                
+                // Initialize face detection models
+                await loadFaceModels();
+            } catch (error) {
+                showToast('Failed to access camera: ' + error.message);
+            }
+        }
+        
+        async function loadFaceModels() {
+            try {
+                await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
+                await faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
+                await faceapi.nets.faceRecognitionNet.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
+                console.log('Face models loaded');
+            } catch (error) {
+                console.error('Failed to load face models:', error);
+                showToast('Face detection models failed to load. Please refresh.');
+            }
+        }
+        
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            video.srcObject = null;
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('stop-btn').classList.add('hidden');
+            document.getElementById('capture-btn').classList.add('hidden');
+            document.getElementById('detection-status').classList.remove('online');
+            document.getElementById('detection-status').classList.add('offline');
+            document.getElementById('status-text').textContent = 'Camera Off';
+            canvas.classList.add('hidden');
+        }
+        
+        async function captureAndDetect() {
+            if (!stream) {
+                showToast('Please start the camera first');
+                return;
+            }
+            
+            // For demo purposes, we'll just open the ID modal
+            // In production, you would use face-api.js to detect faces and match against stored descriptors
+            openIdModal();
+        }
+        
+        function openIdModal() {
+            document.getElementById('id-modal').classList.remove('hidden');
+            document.getElementById('employee-id-input').focus();
+        }
+        
+        function closeIdModal() {
+            document.getElementById('id-modal').classList.add('hidden');
+            document.getElementById('employee-id-input').value = '';
+            document.getElementById('employee-suggestion').classList.add('hidden');
+        }
+        
+        // Auto-suggest employee on input
+        document.getElementById('employee-id-input').addEventListener('input', (e) => {
+            const value = e.target.value.toUpperCase();
+            const suggestion = document.getElementById('employee-suggestion');
+            
+            if (value.length >= 2) {
+                const emp = employees.find(emp => emp.employee_id.toUpperCase() === value || emp.name.toUpperCase().includes(value));
+                if (emp) {
+                    suggestion.textContent = `✓ Found: ${emp.name} (${emp.employee_id})`;
+                    suggestion.classList.remove('hidden');
+                } else {
+                    suggestion.textContent = 'Employee not found. Try EMP-1 through EMP-10';
+                    suggestion.classList.remove('hidden');
+                }
+            } else {
+                suggestion.classList.add('hidden');
+            }
+        });
+        
+        async function markAttendance() {
+            const employeeId = document.getElementById('employee-id-input').value.trim();
+            if (!employeeId) {
+                showToast('Please enter an employee ID');
+                return;
+            }
+            
+            // Determine action based on last status
+            const emp = employees.find(e => e.employee_id.toUpperCase() === employeeId.toUpperCase() || e.name.toUpperCase() === employeeId.toUpperCase());
+            if (!emp) {
+                showToast('Employee not found. Valid IDs: ' + employees.map(e => e.employee_id).join(', '));
+                return;
+            }
+            
+            // Get last action to determine current action
+            try {
+                const response = await fetch(`/api/entry/attendance?employee_id=${employeeId}&limit=1`);
+                const data = await response.json();
+                
+                let action = 'sign_in';
+                if (data.success && data.records.length > 0 && data.records[0].action === 'sign_in') {
+                    action = 'sign_out';
+                }
+                
+                const markResponse = await fetch('/api/entry/attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ employee_id: emp.employee_id, action })
+                });
+                
+                const result = await markResponse.json();
+                if (result.success) {
+                    showToast(`${result.message}: ${emp.name} (${employeeId})`);
+                    closeIdModal();
+                    loadTodaysAttendance();
+                } else {
+                    showToast(result.message || 'Failed to mark attendance');
+                }
+            } catch (error) {
+                showToast('Failed to mark attendance');
+            }
+        }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        // Handle Enter key in employee ID input
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !document.getElementById('id-modal').classList.contains('hidden')) {
+                markAttendance();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Food Item | Vyon London</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#9f1239', gold: '#c9a96e', dark: '#0f0f0f', darkElevated: '#1a1a1a' },
+                    fontFamily: { display: ['Playfair Display', 'serif'], body: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh; padding: 2rem; }
+        .glass-card { background: rgba(26,26,26,0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; padding: 2rem; }
+        .form-input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.75rem 1rem; border-radius: 0.5rem; color: #fff; margin-top: 0.5rem; }
+        .form-input:focus { outline: none; border-color: #c9a96e; }
+        .btn-primary { background: #c9a96e; color: #0f0f0f; padding: 0.75rem 2rem; font-weight: 600; border-radius: 0.5rem; transition: 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(201,169,110,0.3); }
+        .current-image { max-width: 150px; border-radius: 0.5rem; border: 1px solid rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+    <div class="max-w-2xl mx-auto glass-card">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="font-display text-3xl font-bold text-white">Edit Food Item</h1>
+            <button onclick="window.close()" class="text-white/50 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        
+        <form id="editFoodForm" onsubmit="submitEdit(event)" class="space-y-4">
+            <input type="hidden" id="foodId" name="id">
+            
+            <div>
+                <label class="text-sm text-white/70">Food Name</label>
+                <input type="text" id="foodName" name="name" required class="form-input">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm text-white/70">Price (LKR)</label>
+                    <input type="number" id="foodPrice" name="price" required class="form-input">
+                </div>
+                <div>
+                    <label class="text-sm text-white/70">Restaurant</label>
+                    <select id="foodRestaurant" name="restaurant" required class="form-input">
+                        <option value="Gardenia Restaurant">Gardenia Restaurant</option>
+                        <option value="Alhambra Restaurant">Alhambra Restaurant</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm text-white/70">Category</label>
+                    <select id="foodCategory" name="category" required class="form-input">
+                        <option value="italian">Italian</option>
+                        <option value="srilankan">Sri Lankan</option>
+                        <option value="seafood">Seafood</option>
+                        <option value="salads">Salads</option>
+                        <option value="desserts">Desserts</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm text-white/70">Tags (comma separated)</label>
+                    <input type="text" id="foodTags" name="tags" class="form-input">
+                </div>
+            </div>
+            
+            <div>
+                <label class="text-sm text-white/70">Description</label>
+                <textarea id="foodDesc" name="description" rows="3" class="form-input"></textarea>
+            </div>
+            
+            <div class="flex items-center gap-4 mt-4">
+                <div id="imagePreviewContainer" class="hidden">
+                    <label class="text-sm text-white/70 block mb-1">Current Photo</label>
+                    <img id="currentImage" src="" class="current-image">
+                </div>
+                <div class="flex-1">
+                    <label class="text-sm text-white/70">Upload New Photo (Optional)</label>
+                    <input type="file" name="image" accept="image/*" class="form-input bg-transparent border-dashed">
+                </div>
+            </div>
+
+            <div class="pt-4 flex justify-end gap-3">
+                <button type="button" onclick="window.close()" class="px-6 py-2 rounded-lg text-white/70 hover:bg-white/10">Cancel</button>
+                <button type="submit" class="btn-primary" id="submitBtn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const foodId = urlParams.get('id');
+
+        window.onload = async () => {
+            if (!foodId) return alert('No food ID provided');
+            try {
+                const res = await fetch(`/api/menu/${foodId}`);
+                const data = await res.json();
+                if (data.success) {
+                    const item = data.item;
+                    document.getElementById('foodId').value = item.id;
+                    document.getElementById('foodName').value = item.name;
+                    document.getElementById('foodPrice').value = item.price;
+                    document.getElementById('foodRestaurant').value = item.restaurant;
+                    document.getElementById('foodCategory').value = item.category;
+                    document.getElementById('foodTags').value = (item.tags || []).join(', ');
+                    document.getElementById('foodDesc').value = item.description || '';
+                    if (item.image) {
+                        document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                        // Ensure correct relative path depending on where it's served
+                        document.getElementById('currentImage').src = item.image.startsWith('./') ? item.image.substring(2) : item.image;
+                    }
+                }
+            } catch (err) {
+                alert('Failed to load food details');
+            }
+        };
+
+        async function submitEdit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
+            const form = document.getElementById('editFoodForm');
+            const formData = new FormData(form);
+            
+            try {
+                const res = await fetch(`/api/menu/${foodId}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Food item updated successfully!');
+                    if (window.opener && window.opener.loadMenuItems) {
+                        window.opener.loadMenuItems();
+                    }
+                    window.close();
+                } else {
+                    alert(data.message || 'Failed to update item');
+                }
+            } catch (err) {
+                alert('Network error occurred');
+            } finally {
+                btn.textContent = 'Save Changes';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

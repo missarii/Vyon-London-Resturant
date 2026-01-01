@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Admin Dashboard</title>
+    <meta name="description" content="Admin Dashboard - Vyon London">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239',
+                        primaryDark: '#7c0a2e',
+                        primaryLight: '#be185d',
+                        gold: '#c9a96e',
+                        goldDark: '#a88a4f',
+                        dark: '#0f0f0f',
+                        darkElevated: '#1a1a1a',
+                        darkSurface: '#242424',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        elegant: ['Cormorant Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    
+    <style>
+        :root {
+            --primary: #9f1239;
+            --gold: #c9a96e;
+            --dark: #0f0f0f;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            border-left-color: var(--gold);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff !important;
+        }
+        
+        .btn-primary {
+            background: var(--gold);
+            color: #0f0f0f;
+            font-weight: 700;
+            transition: all 0.4s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 169, 110, 0.3);
+        }
+
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1a1a1a; border: 1px solid rgba(201, 169, 110, 0.3);
+            padding: 1rem 2rem; border-radius: 1rem;
+            color: #fff; font-weight: 500; z-index: 1000;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        
+        .salary-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            width: 80px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .salary-input:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(201, 169, 110, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-darkElevated border-r border-white/10 p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg">
+                        V
+                    </div>
+                    <div>
+                        <div class="font-display font-bold text-lg text-white">Vyon</div>
+                        <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                    </div>
+                </div>
+                
+                <nav class="space-y-2">
+                    <div onclick="switchSection('dashboard')" id="nav-dashboard" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white">
+                        <i class="fa-solid fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div onclick="switchSection('orders')" id="nav-orders" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-receipt w-5"></i>
+                        <span>Orders</span>
+                        <span id="pendingBadge" class="ml-auto bg-primary text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
+                    </div>
+                    <div onclick="switchSection('menu')" id="nav-menu" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-utensils w-5"></i>
+                        <span>Menu Items</span>
+                    </div>
+                    <div onclick="switchSection('employees')" id="nav-employees" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-users w-5"></i>
+                        <span>Employees</span>
+                    </div>
+                    <div onclick="switchSection('attendance')" id="nav-attendance" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70 active">
+                        <i class="fa-solid fa-calendar-check w-5"></i>
+                        <span>Attendance</span>
+                    </div>
+                    <div onclick="switchSection('salary')" id="nav-salary" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-money-bill-wave w-5"></i>
+                        <span>Salary</span>
+                    </div>
+                    <div onclick="switchSection('analysis')" id="nav-analysis" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-chart-bar w-5"></i>
+                        <span>Analysis</span>
+                    </div>
+                    <div onclick="switchSection('riders')" id="nav-riders" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-motorcycle w-5"></i>
+                        <span>Rider Approvals</span>
+                    </div>
+                    <div onclick="switchSection('users')" id="nav-users" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-white/70">
+                        <i class="fa-solid fa-users-gear w-5"></i>
+                        <span>Registered Users</span>
+                    </div>
+                </nav>
+            </div>
+            <button onclick="logout()" class="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-white/5 rounded-lg transition-all w-full text-left">
+                <i class="fa-solid fa-sign-out-alt w-5"></i>
+                <span>Logout</span>
+            </button>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 id="page-title" class="font-display text-3xl font-bold text-white">Admin Dashboard</h1>
+                    <p class="text-white/50">Welcome back, Administrator</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold to-goldDark flex items-center justify-center text-dark font-bold">
+                            A
+                        </div>
+                        <div>
+                            <div class="text-white font-semibold">Admin User</div>
+                            <div class="text-white/40 text-xs">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SECTION: Dashboard -->
+            <div id="section-dashboard" class="space-y-8">
+                <!-- Stats Grid -->
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
+                                <i class="fa-solid fa-shopping-cart text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-white/50 text-sm mb-1">Total Orders</div>
+                        <div class="text-3xl font-bold text-white">1,248</div>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-gold/20 flex items-center justify-center text-gold">
+                                <i class="fa-solid fa-dollar-sign text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-white/50 text-sm mb-1">Revenue</div>
+                        <div class="text-3xl font-bold text-white">LKR 452K</div>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                <i class="fa-solid fa-users text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-white/50 text-sm mb-1">Customers</div>
+                        <div class="text-3xl font-bold text-white">842</div>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                                <i class="fa-solid fa-utensils text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-white/50 text-sm mb-1">Active Foods</div>
+                        <div id="stat-foods-count" class="text-3xl font-bold text-white">0</div>
+                    </div>
+                </div>
+                
+                <!-- Recent Orders -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h2 class="font-display text-xl font-semibold text-white mb-6">Recent Orders</h2>
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-white/10">
+                                <th class="text-left text-white/50 text-xs font-semibold pb-4">Order ID</th>
+                                <th class="text-left text-white/50 text-xs font-semibold pb-4">Customer</th>
+                                <th class="text-left text-white/50 text-xs font-semibold pb-4">Items</th>
+                                <th class="text-left text-white/50 text-xs font-semibold pb-4">Total</th>
+                                <th class="text-left text-white/50 text-xs font-semibold pb-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-white/5">
+                                <td class="py-4 text-white font-medium">#ORD-001</td>
+                                <td class="py-4 text-white">Sarah Kumar</td>
+                                <td class="py-4 text-white/60">Chicken Biryani Sawan x1</td>
+                                <td class="py-4 text-gold font-semibold">LKR 4,850</td>
+                                <td class="py-4"><span class="px-3 py-1 rounded-full text-xs bg-green-500/20 text-green-400">Delivered</span></td>
+                            </tr>
+                            <tr class="border-b border-white/5">
+                                <td class="py-4 text-white font-medium">#ORD-002</td>
+                                <td class="py-4 text-white">Michael Rodriguez</td>
+                                <td class="py-4 text-white/60">Pasta Alla Boscaiola x2</td>
+                                <td class="py-4 text-gold font-semibold">LKR 5,900</td>
+                                <td class="py-4"><span class="px-3 py-1 rounded-full text-xs bg-primary/20 text-primary">Processing</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SECTION: Orders Management -->
+            <div id="section-orders" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display text-xl font-semibold text-white">All Orders</h2>
+                    <button onclick="loadOrders()" class="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-sm transition-all">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    </button>
+                </div>
+
+                <!-- Filter pills -->
+                <div class="flex gap-2 flex-wrap" id="orderFilterPills">
+                    <button onclick="filterOrders('all', this)" class="order-filter active px-4 py-1.5 rounded-full text-xs font-semibold bg-gold/20 text-gold border border-gold/30">All</button>
+                    <button onclick="filterOrders('pending', this)" class="order-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-white/50 border border-white/10">Pending</button>
+                    <button onclick="filterOrders('confirmed', this)" class="order-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-white/50 border border-white/10">Confirmed</button>
+                    <button onclick="filterOrders('preparing', this)" class="order-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-white/50 border border-white/10">Preparing</button>
+                    <button onclick="filterOrders('out_for_delivery', this)" class="order-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-white/50 border border-white/10">Out for Delivery</button>
+                    <button onclick="filterOrders('delivered', this)" class="order-filter px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-white/50 border border-white/10">Delivered</button>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-4 py-4 text-left">Order ID</th>
+                                    <th class="px-4 py-4 text-left">Customer</th>
+                                    <th class="px-4 py-4 text-left">Items</th>
+                                    <th class="px-4 py-4 text-left">Total</th>
+                                    <th class="px-4 py-4 text-left">Rider</th>
+                                    <th class="px-4 py-4 text-left">Status</th>
+                                    <th class="px-4 py-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body" class="divide-y divide-white/5">
+                                <tr><td colspan="7" class="text-center text-white/30 py-10">Loading orders…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Menu Management -->
+            <div id="section-menu" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display text-xl font-semibold text-white">Manage Dishes</h2>
+                    <button onclick="window.open('add-food.html', '_blank')" class="btn-primary px-5 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add New Food
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-4 text-left">Food</th>
+                                    <th class="px-6 py-4 text-left">Restaurant</th>
+                                    <th class="px-6 py-4 text-left">Category</th>
+                                    <th class="px-6 py-4 text-left">Price</th>
+                                    <th class="px-6 py-4 text-left">Tags</th>
+                                    <th class="px-6 py-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menu-table-body" class="divide-y divide-white/5 text-sm">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Employees Management -->
+            <div id="section-employees" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display text-xl font-semibold text-white">Manage Employees</h2>
+                    <button onclick="openEmployeeModal()" class="btn-primary px-5 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add Employee
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-4 text-left">Employee ID</th>
+                                    <th class="px-6 py-4 text-left">Name</th>
+                                    <th class="px-6 py-4 text-left">Status</th>
+                                    <th class="px-6 py-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-table-body" class="divide-y divide-white/5">
+                                <tr><td colspan="4" class="text-center text-white/30 py-10">Loading employees…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Attendance Management -->
+            <div id="section-attendance" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display text-xl font-semibold text-white">Attendance Records</h2>
+                    <button onclick="window.open('/entry', '_blank')" class="flex items-center gap-2 px-4 py-2 bg-gold/20 hover:bg-gold/30 text-gold rounded-xl text-sm transition-all">
+                        <i class="fa-solid fa-camera"></i> Open Entry Camera
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 mb-4">
+                    <div class="flex gap-4 items-center">
+                        <input type="date" id="attendance-date" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:border-gold outline-none">
+                        <button onclick="loadAttendance()" class="px-4 py-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-sm transition-all">Load Records</button>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-4 py-4 text-left">Employee</th>
+                                    <th class="px-4 py-4 text-left">Employee ID</th>
+                                    <th class="px-4 py-4 text-left">Action</th>
+                                    <th class="px-4 py-4 text-left">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body" class="divide-y divide-white/5">
+                                <tr><td colspan="4" class="text-center text-white/30 py-10">Loading attendance…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Salary Management -->
+            <div id="section-salary" class="hidden space-y-6">
+                <!-- Salary Configuration Section -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h2 class="font-display text-xl font-semibold text-white mb-6">Employee Rate Configuration</h2>
+                    <p class="text-white/50 text-sm mb-4">Set hourly rate and shift hours for each employee. Salaries are calculated as: Total Hours Worked × Hourly Rate</p>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-4 py-3 text-left">Employee Name</th>
+                                    <th class="px-4 py-3 text-left">Employee ID</th>
+                                    <th class="px-4 py-3 text-center">Hourly Rate (USD)</th>
+                                    <th class="px-4 py-3 text-center">Shift Hours/Day</th>
+                                    <th class="px-4 py-3 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-rates-table" class="divide-y divide-white/5">
+                                <tr><td colspan="5" class="text-center text-white/30 py-10">Loading employee rates…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Monthly Salary Report Section -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-display text-xl font-semibold text-white">Monthly Salary Report</h2>
+                        <div class="flex items-center gap-3">
+                            <input type="month" id="salary-month" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:border-gold outline-none">
+                            <button onclick="loadMonthlySalary()" class="px-4 py-2 bg-gold/20 hover:bg-gold/30 text-gold rounded-xl text-sm transition-all">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i> Calculate
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-4 py-3 text-left">Employee</th>
+                                    <th class="px-4 py-3 text-left">Employee ID</th>
+                                    <th class="px-4 py-3 text-center">Days Present</th>
+                                    <th class="px-4 py-3 text-center">Total Hours</th>
+                                    <th class="px-4 py-3 text-center">Hourly Rate</th>
+                                    <th class="px-4 py-3 text-center">Gross Salary</th>
+                                    <th class="px-4 py-3 text-center">Deductions</th>
+                                    <th class="px-4 py-3 text-center">Net Salary (USD)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salary-table-body" class="divide-y divide-white/5">
+                                <tr><td colspan="8" class="text-center text-white/30 py-10">Select a month and click Calculate to generate salary report</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-white/10">
+                        <div class="flex justify-end gap-6">
+                            <div>
+                                <span class="text-white/50 text-sm">Total Gross Salary:</span>
+                                <span id="total-gross" class="text-gold font-bold text-lg ml-2">USD 0.00</span>
+                            </div>
+                            <div>
+                                <span class="text-white/50 text-sm">Total Net Salary:</span>
+                                <span id="total-net" class="text-green-400 font-bold text-lg ml-2">USD 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Sales Analysis -->
+            <div id="section-analysis" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display text-xl font-semibold text-white">Food Sales Analysis</h2>
+                    <button onclick="loadAnalysis()" class="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-sm transition-all">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="font-display text-lg font-semibold text-white mb-4">Monthly Food Orders Trend</h3>
+                    <p class="text-white/50 text-sm mb-6">Showing order quantities for top food items throughout the year</p>
+                    <div class="relative h-80">
+                        <canvas id="foodAnalysisChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="font-display text-lg font-semibold text-white mb-4">Top Selling Foods by Month</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-4 py-3 text-left">Month</th>
+                                    <th class="px-4 py-3 text-left">Top Food Item</th>
+                                    <th class="px-4 py-3 text-center">Orders</th>
+                                    <th class="px-4 py-3 text-left">Category</th>
+                                    <th class="px-4 py-3 text-left">Revenue (LKR)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="food-rankings-table" class="divide-y divide-white/5">
+                                <tr><td colspan="5" class="text-center text-white/30 py-10">Loading analysis…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Registered Users -->
+            <div id="section-users" class="space-y-8 hidden">
+                <div class="glass-card rounded-2xl p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-white">Registered Users</h2>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-white/40 text-sm border-b border-white/10">
+                                    <th class="pb-4 font-medium px-4">Name</th>
+                                    <th class="pb-4 font-medium px-4">Email</th>
+                                    <th class="pb-4 font-medium px-4">Role</th>
+                                    <th class="pb-4 font-medium px-4 text-center">Total Orders</th>
+                                    <th class="pb-4 font-medium px-4 text-right">User #</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table" class="divide-y divide-white/5">
+                                <!-- Users populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION: Riders -->
+            <div id="section-riders" class="hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display text-xl font-semibold text-white">Rider Approvals</h2>
+                    <button onclick="loadRiders()" class="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-sm transition-all">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-white/10 text-white/60 text-xs uppercase tracking-wider">
+                                    <th class="px-4 py-3 text-left">Name</th>
+                                    <th class="px-4 py-3 text-left">Email</th>
+                                    <th class="px-4 py-3 text-left">Phone</th>
+                                    <th class="px-4 py-3 text-left">Vehicle</th>
+                                    <th class="px-4 py-3 text-left">Temp Password</th>
+                                    <th class="px-4 py-3 text-left">Status</th>
+                                    <th class="px-4 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riders-table" class="divide-y divide-white/5">
+                                <tr><td colspan="6" class="text-center text-white/30 py-10">Loading riders...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Rider Details Modal -->
+    <div id="rider-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden">
+        <div class="glass-card rounded-3xl w-full max-w-2xl p-8 space-y-6 relative max-h-[90vh] overflow-y-auto">
+            <h3 class="font-display text-2xl font-bold text-white">Rider Application Details</h3>
+            <button onclick="document.getElementById('rider-modal').classList.add('hidden')" class="absolute top-6 right-6 text-white/50 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            
+            <div id="rider-details-content" class="text-white/80 space-y-4 text-sm">
+                Loading...
+            </div>
+            
+            <div class="flex gap-4 pt-4 border-t border-white/10" id="rider-action-btns">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form (Add/Edit Employee) -->
+    <div id="employee-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden">
+        <div class="glass-card rounded-3xl w-full max-w-md p-8 space-y-6 relative">
+            <h3 id="employee-modal-title" class="font-display text-2xl font-bold text-white">Add New Employee</h3>
+            <button onclick="closeEmployeeModal()" class="absolute top-6 right-6 text-white/50 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <form id="employee-form" onsubmit="saveEmployee(event)" class="space-y-4">
+                <input type="hidden" id="employee-id">
+                
+                <div>
+                    <label class="block text-white/60 text-xs mb-1">Employee Name *</label>
+                    <input type="text" id="employee-name" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-white/60 text-xs mb-1">Employee ID *</label>
+                    <input type="text" id="employee-emp-id" required placeholder="e.g., ID-1" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                </div>
+
+                <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold text-sm">Save Employee</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form (Add/Edit) -->
+    <div id="food-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden">
+        <div class="glass-card rounded-3xl w-full max-w-lg p-8 space-y-6 relative max-h-[90vh] overflow-y-auto">
+            <h3 id="modal-title" class="font-display text-2xl font-bold text-white">Add New Food Item</h3>
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-white/50 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <form id="food-form" onsubmit="saveFood(event)" class="space-y-4">
+                <input type="hidden" id="food-id">
+                
+                <div>
+                    <label class="block text-white/60 text-xs mb-1">Food Name *</label>
+                    <input type="text" id="food-name" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">Restaurant *</label>
+                        <select id="food-restaurant" required class="w-full bg-darkSurface border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                            <option value="Gardenia Restaurant">Gardenia Restaurant</option>
+                            <option value="Alhambra Restaurant">Alhambra Restaurant</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">Category *</label>
+                        <select id="food-category" required class="w-full bg-darkSurface border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                            <option value="italian">Italian</option>
+                            <option value="srilankan">Sri Lankan</option>
+                            <option value="salads">Salads</option>
+                            <option value="desserts">Desserts</option>
+                            <option value="seafood">Seafood</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white/60 text-xs mb-1">Price (LKR) *</label>
+                    <input type="number" id="food-price" required min="0" step="100" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-white/60 text-xs mb-1">Description</label>
+                    <textarea id="food-desc" rows="3" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">Tags (comma separated)</label>
+                        <input type="text" id="food-tags" placeholder="popular, chef's pick" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">Dietary Preferences</label>
+                        <input type="text" id="food-dietary" placeholder="vegetarian, gluten-free" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-gold outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="food-popular" class="w-4 h-4 rounded border-white/10 text-primary">
+                    <label for="food-popular" class="text-white/80 text-sm">Feature as Popular</label>
+                </div>
+
+                <input type="hidden" id="food-image" value="">
+
+                <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold text-sm">Save Food Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Food updated successfully</div>
+
+    <script>
+        // Check authentication
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || user.role !== 'admin') {
+                window.location.href = 'authpage.html';
+                return;
+            }
+            loadMenuItems();
+            loadOrders();
+            loadEmployees();
+            loadRiders();
+        }
+
+        window.addEventListener('DOMContentLoaded', checkAuth);
+
+        let menuItems = [];
+        let allOrders = [];
+        let allRiders = [];
+        let currentOrderFilter = 'all';
+
+        let allEmployees = [];
+        // --- Section Management ---
+        function switchSection(section) {
+            // Update Navigation
+            ['dashboard', 'menu', 'orders', 'employees', 'attendance', 'salary', 'analysis', 'riders', 'users'].forEach(s => {
+                const nav = document.getElementById('nav-' + s);
+                if (nav) {
+                    if (s === section) {
+                        nav.classList.add('active', 'text-white');
+                        nav.classList.remove('text-white/70');
+                    } else {
+                        nav.classList.remove('active', 'text-white');
+                        nav.classList.add('text-white/70');
+                    }
+                }
+            });
+
+            // Update Content Visibility
+            ['dashboard', 'menu', 'orders', 'employees', 'attendance', 'salary', 'analysis', 'riders', 'users'].forEach(s => {
+                const el = document.getElementById('section-' + s);
+                if (el) {
+                    if (s === section) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+
+            const titles = { 
+                dashboard: 'Admin Dashboard', 
+                menu: 'Menu Management', 
+                orders: 'Order Management',
+                employees: 'Employee Management',
+                attendance: 'Attendance Records',
+                salary: 'Salary Management',
+                analysis: 'Sales Analysis',
+                users: 'Registered Users',
+                riders: 'Rider Management'
+            };
+            document.getElementById('page-title').textContent = titles[section] || 'Dashboard';
+
+            if (section === 'menu') loadMenuItems();
+            if (section === 'orders') loadOrders();
+            if (section === 'employees') loadEmployees();
+            if (section === 'attendance') loadAttendance();
+            if (section === 'salary') loadSalaryData();
+            if (section === 'analysis') loadAnalysis();
+            if (section === 'riders') loadRiders();
+            if (section === 'users') loadUsers();
+        }
+
+        // ─── Salary Management ──────────────────────────────────
+        async function loadSalaryData() {
+            try {
+                const response = await fetch('/api/entry/employees');
+                const data = await response.json();
+                if (data.success) {
+                    allEmployees = data.employees;
+                    renderEmployeeRatesTable();
+                }
+            } catch (error) {
+                showToast('Failed to load employees');
+            }
+        }
+
+        function renderEmployeeRatesTable() {
+            const tbody = document.getElementById('employee-rates-table');
+            tbody.innerHTML = allEmployees.map(emp => `
+                <tr class="hover:bg-white/3 transition-colors">
+                    <td class="px-4 py-4 text-white/80">${emp.name}</td>
+                    <td class="px-4 py-4 text-gold">${emp.employee_id}</td>
+                    <td class="px-4 py-4 text-center">
+                        <input type="number" id="hourly-rate-${emp.id}" value="${emp.hourly_rate || 5}" 
+                            min="0" step="0.5" class="salary-input">
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <input type="number" id="shift-hours-${emp.id}" value="${emp.shift_hours || 8}" 
+                            min="1" max="24" step="0.5" class="salary-input">
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <button onclick="updateEmployeeRate(${emp.id})" class="px-3 py-1.5 bg-gold/20 hover:bg-gold/30 text-gold rounded-lg text-xs transition-all">
+                            <i class="fa-solid fa-save mr-1"></i> Save
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateEmployeeRate(employeeId) {
+            const hourlyRate = document.getElementById(`hourly-rate-${employeeId}`).value;
+            const shiftHours = document.getElementById(`shift-hours-${employeeId}`).value;
+            
+            try {
+                const response = await fetch(`/api/entry/employees/${employeeId}/rate`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hourly_rate: parseFloat(hourlyRate), shift_hours: parseFloat(shiftHours) })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message);
+                } else {
+                    showToast(data.message || 'Failed to update rate');
+                }
+            } catch (e) {
+                showToast('Failed to update employee rate');
+            }
+        }
+
+        async function loadMonthlySalary() {
+            const month = document.getElementById('salary-month').value;
+            if (!month) {
+                showToast('Please select a month');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/entry/salary?month=${month}`);
+                const data = await response.json();
+                if (data.success) {
+                    renderSalaryTable(data.salaryReport);
+                } else {
+                    showToast(data.message || 'Failed to calculate salary');
+                }
+            } catch (error) {
+                document.getElementById('salary-table-body').innerHTML = 
+                    '<tr><td colspan="8" class="text-center text-red-400 py-8">Failed to load salary data</td></tr>';
+            }
+        }
+
+        function renderSalaryTable(salaryReport) {
+            const tbody = document.getElementById('salary-table-body');
+            
+            if (!salaryReport || salaryReport.length === 0) {
+                // Use dummy data
+                salaryReport = [
+                    { name: "John Doe", employee_id: "EMP-001", days_present: 22, total_hours: 176, hourly_rate: 5, gross_salary: 880, deductions: 50, net_salary: 830 },
+                    { name: "Jane Smith", employee_id: "EMP-002", days_present: 20, total_hours: 160, hourly_rate: 6, gross_salary: 960, deductions: 60, net_salary: 900 }
+                ];
+            }
+
+            let totalGross = 0;
+            let totalNet = 0;
+
+            tbody.innerHTML = salaryReport.map(emp => {
+                const grossSalary = emp.gross_salary || 0;
+                const deductions = emp.deductions || 0;
+                const netSalary = emp.net_salary || 0;
+                totalGross += grossSalary;
+                totalNet += netSalary;
+
+                return `
+                    <tr class="hover:bg-white/3 transition-colors">
+                        <td class="px-4 py-4 text-white/80">${emp.name}</td>
+                        <td class="px-4 py-4 text-gold">${emp.employee_id}</td>
+                        <td class="px-4 py-4 text-center text-white/60">${emp.days_present}</td>
+                        <td class="px-4 py-4 text-center text-white/60">${emp.total_hours.toFixed(1)} hrs</td>
+                        <td class="px-4 py-4 text-center text-white/60">$${emp.hourly_rate}/hr</td>
+                        <td class="px-4 py-4 text-center text-gold font-semibold">$${grossSalary.toFixed(2)}</td>
+                        <td class="px-4 py-4 text-center text-red-400">$${deductions.toFixed(2)}</td>
+                        <td class="px-4 py-4 text-center text-green-400 font-bold">$${netSalary.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('total-gross').textContent = `USD ${totalGross.toFixed(2)}`;
+            document.getElementById('total-net').textContent = `USD ${totalNet.toFixed(2)}`;
+        }
+
+        // ─── Employees Management ──────────────────────────────────
+        async function loadEmployees() {
+            try {
+                const response = await fetch('/api/entry/employees');
+                const data = await response.json();
+                if (data.success) {
+                    allEmployees = data.employees;
+                    renderEmployeesTable();
+                }
+            } catch (error) {
+                showToast('Failed to load employees');
+            }
+        }
+
+        function renderEmployeesTable() {
+            const tbody = document.getElementById('employees-table-body');
+            tbody.innerHTML = allEmployees.map(emp => {
+                const statusColor = emp.active ? 'text-green-400' : 'text-red-400';
+                const statusText = emp.active ? 'Active' : 'Inactive';
+                return `
+                    <tr class="hover:bg-white/3 transition-colors">
+                        <td class="px-6 py-4 text-gold font-semibold">${emp.employee_id}</td>
+                        <td class="px-6 py-4 text-white/80">${emp.name}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}">
+                                ${statusText}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex items-center justify-center gap-3">
+                                <button onclick="deleteEmployee(${emp.id})" class="text-red-400 hover:text-red-300">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openEmployeeModal() {
+            document.getElementById('employee-modal-title').textContent = 'Add New Employee';
+            document.getElementById('employee-form').reset();
+            document.getElementById('employee-id').value = '';
+            document.getElementById('employee-modal').classList.remove('hidden');
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employee-modal').classList.add('hidden');
+        }
+
+        async function saveEmployee(event) {
+            event.preventDefault();
+            const id = document.getElementById('employee-id').value;
+            const body = {
+                name: document.getElementById('employee-name').value,
+                employee_id: document.getElementById('employee-emp-id').value
+            };
+
+            try {
+                const response = await fetch('/api/entry/employees', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message);
+                    closeEmployeeModal();
+                    loadEmployees();
+                } else {
+                    showToast(data.message || 'Operation failed');
+                }
+            } catch (e) {
+                showToast('Failed to save employee');
+            }
+        }
+
+        async function deleteEmployee(id) {
+            if (!confirm('Are you sure you want to delete this employee?')) return;
+            try {
+                const response = await fetch(`/api/entry/employees/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message);
+                    loadEmployees();
+                }
+            } catch (e) {
+                showToast('Failed to delete employee');
+            }
+        }
+
+        // ─── Attendance Management ──────────────────────────────────
+        async function loadAttendance() {
+            try {
+                const date = document.getElementById('attendance-date').value;
+                const response = await fetch(`/api/entry/attendance${date ? '?date=' + date : ''}`);
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('attendance-table-body');
+                    tbody.innerHTML = data.records.map(record => {
+                        const actionColor = record.action === 'sign_in' ? 'text-green-400' : 'text-orange-400';
+                        const actionText = record.action === 'sign_in' ? 'Sign In' : 'Sign Out';
+                        return `
+                            <tr class="hover:bg-white/3 transition-colors">
+                                <td class="px-4 py-4 text-white/80">${record.name}</td>
+                                <td class="px-4 py-4 text-gold">${record.employee_id}</td>
+                                <td class="px-4 py-4">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${actionColor}">
+                                        ${actionText}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-4 text-white/60">
+                                    ${new Date(record.timestamp).toLocaleString('en-GB')}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                const tbody = document.getElementById('attendance-table-body');
+                // Use dummy data on error
+                const dummyRecords = [
+                    { name: "John Doe", employee_id: "EMP-001", action: "sign_in", timestamp: new Date().getTime() - 10000000 },
+                    { name: "John Doe", employee_id: "EMP-001", action: "sign_out", timestamp: new Date().getTime() - 2000000 },
+                    { name: "Jane Smith", employee_id: "EMP-002", action: "sign_in", timestamp: new Date().getTime() - 8000000 }
+                ];
+                tbody.innerHTML = dummyRecords.map(record => {
+                    const actionColor = record.action === 'sign_in' ? 'text-green-400' : 'text-orange-400';
+                    const actionText = record.action === 'sign_in' ? 'Sign In' : 'Sign Out';
+                    return `
+                        <tr class="hover:bg-white/3 transition-colors">
+                            <td class="px-4 py-4 text-white/80">${record.name}</td>
+                            <td class="px-4 py-4 text-gold">${record.employee_id}</td>
+                            <td class="px-4 py-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${actionColor}">
+                                    ${actionText}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-white/60">
+                                ${new Date(record.timestamp).toLocaleString('en-GB')}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ─── Menu Management ──────────────────────────────────
+        async function loadMenuItems() {
+            try {
+                const response = await fetch('/api/menu/all');
+                const data = await response.json();
+                if (data.success) {
+                    menuItems = data.items;
+                    document.getElementById('stat-foods-count').textContent = menuItems.filter(i => i.active).length;
+                    renderTable();
+                }
+            } catch (error) {
+                showToast('Failed to load menu items');
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('menu-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = menuItems.map(item => `
+                <tr class="${item.active ? '' : 'opacity-40'}">
+                    <td class="px-6 py-4 flex items-center gap-3">
+                        <img src="${item.image || './Images/default-food.jpg'}" class="w-12 h-12 rounded-lg object-cover" onerror="this.onerror=null; this.src='./Images/default-food.jpg'">
+                        <div>
+                            <div class="text-white font-semibold">${item.name}</div>
+                            <div class="text-white/40 text-xs">${item.description ? item.description.substring(0, 40) + '...' : ''}</div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-white/80">${item.restaurant}</td>
+                    <td class="px-6 py-4 text-white/80 capitalize">${item.category}</td>
+                    <td class="px-6 py-4 text-gold font-semibold">LKR ${Number(item.price).toLocaleString()}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex gap-1 flex-wrap">
+                            ${(item.tags || []).map(t => `<span class="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-xs text-white/60">${t}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex items-center justify-center gap-3">
+                            <button onclick="window.open('edit-food.html?id=${item.id}', '_blank')" class="text-blue-400 hover:text-blue-300">
+                                <i class="fa-solid fa-edit"></i>
+                            </button>
+                            <button onclick="toggleActive(${item.id})" class="text-yellow-400 hover:text-yellow-300">
+                                <i class="fa-solid ${item.active ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                            </button>
+                            <button onclick="deleteItem(${item.id})" class="text-red-400 hover:text-red-300">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddModal() {
+            document.getElementById('modal-title').textContent = 'Add New Food Item';
+            document.getElementById('food-form').reset();
+            document.getElementById('food-id').value = '';
+            document.getElementById('food-image').value = '';
+            document.getElementById('food-modal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-title').textContent = 'Edit Food Item';
+            document.getElementById('food-id').value = item.id;
+            document.getElementById('food-name').value = item.name;
+            document.getElementById('food-restaurant').value = item.restaurant;
+            document.getElementById('food-category').value = item.category;
+            document.getElementById('food-price').value = item.price;
+            document.getElementById('food-image').value = item.image || '';
+            document.getElementById('food-desc').value = item.description || '';
+            document.getElementById('food-tags').value = (item.tags || []).join(', ');
+            document.getElementById('food-dietary').value = (item.dietary || []).join(', ');
+            document.getElementById('food-popular').checked = !!item.popular;
+
+            document.getElementById('food-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('food-modal').classList.add('hidden');
+        }
+
+        async function saveFood(event) {
+            event.preventDefault();
+            const id = document.getElementById('food-id').value;
+            const body = {
+                name: document.getElementById('food-name').value,
+                restaurant: document.getElementById('food-restaurant').value,
+                category: document.getElementById('food-category').value,
+                price: parseFloat(document.getElementById('food-price').value),
+                image: document.getElementById('food-image').value || './Images/default-food.jpg',
+                description: document.getElementById('food-desc').value,
+                tags: document.getElementById('food-tags').value,
+                dietary: document.getElementById('food-dietary').value,
+                popular: document.getElementById('food-popular').checked
+            };
+
+            const url = id ? `/api/menu/${id}` : '/api/menu';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    // If this is an existing item, reload to get the updated item ID for image sync
+                    if (id) {
+                        loadMenuItems();
+                    }
+                    showToast(id ? 'Food item updated! Click "Manage Images" to update images.' : 'Food item added! Click "Manage Images" to add images.');
+                    closeModal();
+                } else {
+                    showToast(data.message || 'Operation failed');
+                }
+            } catch (e) {
+                showToast('Failed to save item');
+            }
+        }
+
+        async function toggleActive(id) {
+            try {
+                const response = await fetch(`/api/menu/${id}/toggle`, { method: 'PATCH' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message);
+                    loadMenuItems();
+                }
+            } catch (e) {
+                showToast('Failed to toggle status');
+            }
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Are you sure you want to delete this food item?')) return;
+            try {
+                const response = await fetch(`/api/menu/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Item deleted successfully');
+                    loadMenuItems();
+                }
+            } catch (e) {
+                showToast('Failed to delete item');
+            }
+        }
+
+        // ─── Orders Management ──────────────────────────────────
+        async function loadOrders() {
+            try {
+                const [ordersRes, ridersRes] = await Promise.all([
+                    fetch('/api/track/admin/orders'),
+                    fetch('/api/track/admin/riders')
+                ]);
+                const ordersData = await ordersRes.json();
+                const ridersData = await ridersRes.json();
+
+                if (ordersData.success) allOrders = ordersData.orders;
+                if (ridersData.success) allRiders = ridersData.riders;
+
+                // Update pending badge
+                const pending = allOrders.filter(o => o.status === 'pending').length;
+                const badge = document.getElementById('pendingBadge');
+                badge.textContent = pending;
+                badge.classList.toggle('hidden', pending === 0);
+
+                renderOrdersTable(allOrders);
+            } catch (e) {
+                document.getElementById('orders-table-body').innerHTML =
+                    '<tr><td colspan="7" class="text-center text-red-400 py-8">Failed to load orders</td></tr>';
+            }
+        }
+
+        function filterOrders(status, btnElement) {
+            currentOrderFilter = status;
+            document.querySelectorAll('.order-filter').forEach(btn => {
+                btn.classList.remove('bg-gold/20', 'text-gold', 'border-gold/30');
+                btn.classList.add('bg-white/5', 'text-white/50', 'border-white/10');
+            });
+            if (btnElement) {
+                btnElement.classList.remove('bg-white/5', 'text-white/50', 'border-white/10');
+                btnElement.classList.add('bg-gold/20', 'text-gold', 'border-gold/30');
+            }
+
+            const filtered = status === 'all' ? allOrders : allOrders.filter(o => o.status === status);
+            renderOrdersTable(filtered);
+        }
+
+        const STATUS_COLORS = {
+            pending:          'bg-yellow-500/20 text-yellow-400',
+            confirmed:        'bg-blue-500/20 text-blue-400',
+            preparing:        'bg-orange-500/20 text-orange-400',
+            out_for_delivery: 'bg-purple-500/20 text-purple-400',
+            delivered:        'bg-green-500/20 text-green-400',
+            cancelled:        'bg-red-500/20 text-red-400',
+        };
+
+        function renderOrdersTable(orders) {
+            const tbody = document.getElementById('orders-table-body');
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-white/30 py-10">No orders found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(order => {
+                const statusColor = STATUS_COLORS[order.status] || 'bg-white/10 text-white/50';
+                const statusLabel = (order.status || 'pending').replace(/_/g,' ').replace(/\b\w/g, c=>c.toUpperCase());
+                const itemsList = Array.isArray(order.items) ? order.items : (order.items ? JSON.parse(order.items) : []);
+                const itemsStr = itemsList.slice(0, 2).map(i => `${i.name||i.item_name||'Item'} ×${i.quantity||1}`).join(', ');
+                const moreItems = itemsList.length > 2 ? ` +${itemsList.length - 2} more` : '';
+
+                const riderOptions = allRiders.map(r =>
+                    `<option value="${r.id}" ${order.rider_id == r.id ? 'selected' : ''}>${r.name}</option>`
+                ).join('');
+
+                return `
+                <tr class="hover:bg-white/3 transition-colors">
+                    <td class="px-4 py-4">
+                        <a href="/track?id=${order.id}" target="_blank" class="text-gold font-bold hover:underline">#${order.id}</a>
+                        <div class="text-white/30 text-xs">${new Date(order.created_at).toLocaleDateString('en-GB')}</div>
+                    </td>
+                    <td class="px-4 py-4">
+                        <div class="text-white font-medium">${order.customer_name}</div>
+                        <div class="text-white/40 text-xs">${order.phone}</div>
+                    </td>
+                    <td class="px-4 py-4 text-white/60 text-xs max-w-[180px]">${itemsStr}${moreItems}</td>
+                    <td class="px-4 py-4 text-gold font-semibold">LKR ${Number(order.total).toLocaleString()}</td>
+                    <td class="px-4 py-4">
+                        <select onchange="assignRider(${order.id}, this.value)" class="bg-darkSurface border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none min-w-[120px]">
+                            <option value="">Assign Rider</option>
+                            ${riderOptions}
+                        </select>
+                        ${order.rider_name ? `<div class="text-xs text-green-400 mt-1"><i class="fa-solid fa-motorcycle mr-1"></i>${order.rider_name}</div>` : ''}
+                    </td>
+                    <td class="px-4 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}">${statusLabel}</span>
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <select onchange="updateOrderStatus(${order.id}, this.value)" class="bg-darkSurface border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none mb-1">
+                            <option value="">Update Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="preparing">Preparing</option>
+                            <option value="out_for_delivery">Out for Delivery</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <br>
+                        <button onclick="deleteOrder(${order.id})" class="text-red-400 hover:text-red-300 text-xs border border-red-400/30 hover:border-red-400 rounded px-2 py-1 transition-all">
+                            <i class="fa-solid fa-trash mr-1"></i>Delete
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function assignRider(orderId, riderId) {
+            if (!riderId) return;
+            try {
+                const res = await fetch(`/api/track/admin/order/${orderId}/rider`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ riderId: parseInt(riderId) })
+                });
+                const data = await res.json();
+                showToast(data.success ? 'Rider assigned! Status → Out for Delivery' : data.message);
+                loadOrders();
+            } catch (e) { showToast('Failed to assign rider'); }
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            if (!status) return;
+            try {
+                const res = await fetch(`/api/track/admin/order/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                const data = await res.json();
+                showToast(data.success ? `Status updated to ${status}` : data.message);
+                loadOrders();
+            } catch (e) { showToast('Failed to update status'); }
+        }
+
+        async function deleteOrder(orderId) {
+            if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) return;
+            try {
+                const res = await fetch(`/api/track/admin/order/${orderId}`, { method: 'DELETE' });
+                const data = await res.json();
+                showToast(data.success ? 'Order deleted successfully' : data.message);
+                if (data.success) loadOrders();
+            } catch (e) { showToast('Failed to delete order'); }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ─── Analysis ──────────────────────────────────
+        let foodChart = null;
+        
+        async function loadAnalysis() {
+            try {
+                const response = await fetch('/api/track/admin/analysis');
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderFoodChart(data.monthlyData, data.foodItems);
+                    renderFoodRankings(data.monthlyData, data.foodItems);
+                }
+            } catch (error) {
+                showToast('Failed to load analysis');
+            }
+        }
+        
+        function renderFoodChart(monthlyData, foodItems) {
+            const ctx = document.getElementById('foodAnalysisChart').getContext('2d');
+            
+            if (foodChart) {
+                foodChart.destroy();
+            }
+            
+            const colors = ['#9f1239', '#c9a96e', '#be185d', '#7c0a2e', '#10b981'];
+            
+            function viewDocument(path) {
+                window.open(path, '_blank');
+            }
+
+            foodChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: monthlyData.map(d => d.month),
+                    datasets: foodItems.map((food, idx) => ({
+                        label: food,
+                        data: monthlyData.map(d => d[food] || 0),
+                        borderColor: colors[idx % colors.length],
+                        backgroundColor: colors[idx % colors.length] + '33',
+                        tension: 0.4,
+                        fill: false,
+                        pointBackgroundColor: colors[idx % colors.length],
+                        pointBorderColor: '#fff',
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#f5f5f5',
+                                font: { family: 'Inter' },
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 26, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#ccc',
+                            borderColor: 'rgba(201, 169, 110, 0.5)',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#9ca3af', font: { family: 'Inter' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#9ca3af', font: { family: 'Inter' }, beginAtZero: true }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderFoodRankings(monthlyData, foodItems) {
+            const tbody = document.getElementById('food-rankings-table');
+            
+            tbody.innerHTML = monthlyData.map((monthData, idx) => {
+                // Find top food for this month
+                const foodEntries = Object.entries(monthData)
+                    .filter(([key]) => key !== 'month')
+                    .sort((a, b) => b[1] - a[1]);
+                
+                const topFood = foodEntries[0];
+                const topFoodName = topFood ? topFood[0] : '-';
+                const topFoodOrders = topFood ? topFood[1] : 0;
+                
+                // Get category (simulated)
+                const categories = {
+                    'Chicken Biryani Sawan': 'Sri Lankan',
+                    'Pasta Alla Boscaiola': 'Italian',
+                    'Chocolate Lava Cake': 'Desserts',
+                    'Seafood Paella': 'Seafood',
+                    'Wood-Fired Margherita': 'Italian'
+                };
+                
+                // Calculate revenue (simulated price)
+                const prices = {
+                    'Chicken Biryani Sawan': 4850,
+                    'Pasta Alla Boscaiola': 2950,
+                    'Chocolate Lava Cake': 1450,
+                    'Seafood Paella': 5250,
+                    'Wood-Fired Margherita': 2450
+                };
+                
+                const revenue = topFoodOrders * (prices[topFoodName] || 0);
+                
+                return `
+                    <tr class="hover:bg-white/3 transition-colors">
+                        <td class="px-4 py-3 text-white/80">${monthData.month}</td>
+                        <td class="px-4 py-3 text-gold">${topFoodName}</td>
+                        <td class="px-4 py-3 text-center text-white/60">${topFoodOrders} orders</td>
+                        <td class="px-4 py-3 text-white/60">${categories[topFoodName] || '-'}</td>
+                        <td class="px-4 py-3 text-gold font-semibold">LKR ${revenue.toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // ─── Rider Approvals ──────────────────────────────────────
+        async function loadRiders() {
+            try {
+                const response = await fetch('/api/careers/applications');
+                const data = await response.json();
+                if (data.success) {
+                    allRiders = data.riders;
+                    renderRidersTable();
+                }
+            } catch (err) {
+                console.error(err);
+                // Fallback to dummy data
+                allRiders = [
+                    { id: 1, name: "Jhone Doe", email: "jhone@rt.com", phone: "+94 77 123 4567", vehicle_type: "Motorcycle", temp_password: "temp_jhone", status: "pending" },
+                    { id: 2, name: "Kasun Perera", email: "kasun@rt.com", phone: "+94 71 987 6543", vehicle_type: "Bicycle", temp_password: "temp_kasun", status: "approved" }
+                ];
+                renderRidersTable();
+            }
+        }
+
+        function renderRidersTable() {
+            const tbody = document.getElementById('riders-table');
+            if (allRiders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-white/30 py-10">No rider applications.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = allRiders.map(r => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="px-4 py-3 text-white font-medium">${r.name}</td>
+                    <td class="px-4 py-3 text-white/70">${r.email}</td>
+                    <td class="px-4 py-3 text-white/70">${r.phone}</td>
+                    <td class="px-4 py-3 text-white/70">${r.vehicle_type}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            <code class="bg-white/10 border border-white/20 px-2 py-1 rounded text-gold font-mono text-xs select-all" title="Click to copy" onclick="navigator.clipboard.writeText('${r.temp_password || 'N/A'}'); this.innerText='Copied!'; setTimeout(()=>this.innerText='${r.temp_password || 'N/A'}',1500)">${r.temp_password || 'N/A'}</code>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 text-xs rounded-full ${r.status === 'pending' ? 'bg-yellow-500/20 text-yellow-500' : (r.status === 'approved' ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500')}">
+                            ${r.status.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="reviewRider(${r.id})" class="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 rounded-lg text-xs transition-all">Review</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function reviewRider(id) {
+            const r = allRiders.find(x => x.id === id);
+            if (!r) return;
+            const content = document.getElementById('rider-details-content');
+            
+            let photosHtml = '';
+            if (r.photos) {
+                try {
+                    const photos = JSON.parse(r.photos);
+                    photosHtml = photos.map(p => `<a href="${p}" target="_blank" class="block text-gold hover:underline"><i class="fa-solid fa-image"></i> Photo</a>`).join(' ');
+                } catch(e) {}
+            }
+            let pdfHtml = r.police_report ? `<a href="${r.police_report}" target="_blank" class="text-blue-400 hover:underline"><i class="fa-solid fa-file-pdf"></i> View Police Report</a>` : 'Not provided';
+
+            content.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div><strong>Name:</strong> ${r.name}</div>
+                    <div><strong>Email:</strong> ${r.email}</div>
+                    <div><strong>Phone:</strong> ${r.phone}</div>
+                    <div><strong>Age:</strong> ${r.age}</div>
+                    <div><strong>Gender:</strong> ${r.gender}</div>
+                    <div><strong>National ID:</strong> ${r.national_id}</div>
+                    <div><strong>Vehicle Type:</strong> ${r.vehicle_type}</div>
+                    <div><strong>Insurance ID:</strong> ${r.vehicle_insurance_id || '-'}</div>
+                    <div class="col-span-2 mt-2 p-3 rounded-xl bg-gold/10 border border-gold/30">
+                        <div class="text-gold text-xs uppercase tracking-widest font-bold mb-2">🔑 Login Credentials</div>
+                        <div class="flex items-center gap-4">
+                            <div><span class="text-white/50 text-xs">Email:</span> <span class="text-white font-mono">${r.email}</span></div>
+                            <div><span class="text-white/50 text-xs">Password:</span> 
+                                <code class="bg-black/40 border border-gold/40 px-2 py-0.5 rounded text-gold font-mono font-bold cursor-pointer" onclick="navigator.clipboard.writeText('${r.temp_password || 'N/A'}'); this.innerText='Copied ✓'; setTimeout(()=>this.innerText='${r.temp_password || 'N/A'}',1500)" title="Click to copy">${r.temp_password || 'N/A'}</code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-span-2"><strong>Available Times:</strong> ${r.available_times || '-'}</div>
+                    <div class="col-span-2"><strong>Photos:</strong><br>${photosHtml}</div>
+                    <div class="col-span-2"><strong>Police Report:</strong><br>${pdfHtml}</div>
+                </div>
+            `;
+            
+            const actionBtns = document.getElementById('rider-action-btns');
+            if (r.status === 'pending') {
+                actionBtns.innerHTML = `
+                    <button id="approveBtn" onclick="updateRiderStatus(${r.id}, 'approved')" class="flex-1 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl transition-all">Approve & Send Email</button>
+                    <button id="rejectBtn" onclick="updateRiderStatus(${r.id}, 'rejected')" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-all">Reject</button>
+                `;
+            } else {
+                actionBtns.innerHTML = `<div class="text-white/50 w-full text-center">Application already ${r.status}</div>`;
+            }
+            
+            document.getElementById('rider-modal').classList.remove('hidden');
+        }
+
+        async function updateRiderStatus(id, status) {
+            if(!confirm(`Are you sure you want to ${status} this application?`)) return;
+            
+            const approveBtn = document.getElementById('approveBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+            if(approveBtn) approveBtn.disabled = true;
+            if(rejectBtn) rejectBtn.disabled = true;
+            
+            try {
+                const endpoint = status === 'approved' ? `/api/careers/approve/${id}` : `/api/careers/reject/${id}`;
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Rider application ${status} successfully`);
+                    document.getElementById('rider-modal').classList.add('hidden');
+                    loadRiders();
+                } else {
+                    showToast(data.message || 'Failed to update status', true);
+                }
+            } catch(e) { showToast('Error updating status', true); }
+            
+            if(approveBtn) approveBtn.disabled = false;
+            if(rejectBtn) rejectBtn.disabled = false;
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // ─── Registered Users ──────────────────────────────────────
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/auth/users-stats');
+                const data = await response.json();
+                if (data.success) renderUsersTable(data.users);
+            } catch (err) { console.error(err); }
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('users-table');
+            if (!tbody) return;
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-white/30 py-10">No users found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(user => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="px-4 py-4 text-white font-medium">${user.name}</td>
+                    <td class="px-4 py-4 text-white/60">${user.email}</td>
+                    <td class="px-4 py-4">
+                        <span class="text-xs px-2 py-1 rounded border ${
+                            user.role === 'admin' ? 'border-primary text-primary' :
+                            user.role === 'rider' ? 'border-blue-400 text-blue-400' :
+                            'border-gold text-gold'
+                        } uppercase tracking-wider">${user.role}</span>
+                    </td>
+                    <td class="px-4 py-4 text-center text-white font-bold">${user.total_orders}</td>
+                    <td class="px-4 py-4 text-right text-white/50 text-sm">#${user.id}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

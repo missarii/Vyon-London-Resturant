@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Food Item | Vyon London</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#9f1239', gold: '#c9a96e', dark: '#0f0f0f', darkElevated: '#1a1a1a' },
+                    fontFamily: { display: ['Playfair Display', 'serif'], body: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh; padding: 2rem; }
+        .glass-card { background: rgba(26,26,26,0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; padding: 2rem; }
+        .form-input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.75rem 1rem; border-radius: 0.5rem; color: #fff; margin-top: 0.5rem; }
+        .form-input:focus { outline: none; border-color: #c9a96e; }
+        .btn-primary { background: #c9a96e; color: #0f0f0f; padding: 0.75rem 2rem; font-weight: 600; border-radius: 0.5rem; transition: 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(201,169,110,0.3); }
+    </style>
+</head>
+<body>
+    <div class="max-w-2xl mx-auto glass-card">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="font-display text-3xl font-bold text-white">Add New Food Item</h1>
+            <button onclick="window.close()" class="text-white/50 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        
+        <form id="addFoodForm" onsubmit="submitFood(event)" class="space-y-4">
+            <div>
+                <label class="text-sm text-white/70">Food Name</label>
+                <input type="text" name="name" required class="form-input" placeholder="e.g. Classic Margherita">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm text-white/70">Price (LKR)</label>
+                    <input type="number" name="price" required class="form-input" placeholder="2500">
+                </div>
+                <div>
+                    <label class="text-sm text-white/70">Restaurant</label>
+                    <select name="restaurant" required class="form-input">
+                        <option value="Gardenia Restaurant">Gardenia Restaurant</option>
+                        <option value="Alhambra Restaurant">Alhambra Restaurant</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm text-white/70">Category</label>
+                    <select name="category" required class="form-input">
+                        <option value="italian">Italian</option>
+                        <option value="srilankan">Sri Lankan</option>
+                        <option value="seafood">Seafood</option>
+                        <option value="salads">Salads</option>
+                        <option value="desserts">Desserts</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm text-white/70">Tags (comma separated)</label>
+                    <input type="text" name="tags" class="form-input" placeholder="e.g. popular, spicy, vegetarian">
+                </div>
+            </div>
+            
+            <div>
+                <label class="text-sm text-white/70">Description</label>
+                <textarea name="description" rows="3" class="form-input" placeholder="Brief description of the dish..."></textarea>
+            </div>
+            
+            <div>
+                <label class="text-sm text-white/70">Upload Photo</label>
+                <input type="file" name="image" accept="image/*" required class="form-input bg-transparent border-dashed">
+            </div>
+
+            <div class="pt-4 flex justify-end gap-3">
+                <button type="button" onclick="window.close()" class="px-6 py-2 rounded-lg text-white/70 hover:bg-white/10">Cancel</button>
+                <button type="submit" class="btn-primary" id="submitBtn">Add Food Item</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        async function submitFood(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
+            const form = document.getElementById('addFoodForm');
+            const formData = new FormData(form);
+            
+            // Format tags correctly before appending if needed, though backend can handle strings
+            try {
+                const res = await fetch('/api/menu', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Food item added successfully!');
+                    if (window.opener && window.opener.loadMenuItems) {
+                        window.opener.loadMenuItems();
+                    }
+                    window.close();
+                } else {
+                    alert(data.message || 'Failed to add item');
+                }
+            } catch (err) {
+                alert('Network error occurred');
+            } finally {
+                btn.textContent = 'Add Food Item';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

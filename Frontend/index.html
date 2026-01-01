@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Premium Food Delivery</title>
+    <meta name="description" content="Freshly prepared Sri Lankan & International cuisine from Vyon London. Delivered with love.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <script>
+        // Early auth check to prevent flash of cart elements
+        (function() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                document.addEventListener('DOMContentLoaded', function() {
+                    const cartBtn = document.getElementById('cartButton');
+                    const cartSidebar = document.getElementById('cart-sidebar');
+                    if (cartBtn) cartBtn.style.display = 'none';
+                    if (cartSidebar) cartSidebar.classList.add('hidden');
+                });
+            }
+        })();
+        
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239',
+                        primaryDark: '#7c0a2e',
+                        primaryLight: '#be185d',
+                        gold: '#c9a96e',
+                        goldDark: '#a88a4f',
+                        dark: '#0f0f0f',
+                        darkElevated: '#1a1a1a',
+                        darkSurface: '#242424',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        elegant: ['Cormorant Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #9f1239;
+            --gold: #c9a96e;
+            --dark: #0f0f0f;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #f5f5f5;
+            overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f0f; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        /* Noise Texture */
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        
+        /* Hero */
+        .hero-section { position: relative; height: 100vh; overflow: hidden; }
+        .hero-slide {
+            position: absolute; inset: 0; opacity: 0;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 4s ease-out;
+            background-size: cover; background-position: center; transform: scale(1.05);
+            z-index: 1;
+        }
+        .hero-slide.active { opacity: 1; transform: scale(1); }
+        
+        /* Separate dark overlay - between slides and text content */
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.75) 100%);
+            z-index: 5;
+        }
+        
+        /* Glass Header */
+        .glass-header {
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.5s ease;
+        }
+        .glass-header.scrolled {
+            background: rgba(15, 15, 15, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Nav Links */
+        .nav-link {
+            position: relative; padding: 0.5rem 0;
+            font-weight: 500; font-size: 0.875rem;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: rgba(255,255,255,0.7); transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: 0; left: 50%;
+            width: 0; height: 2px; background: var(--gold);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+        .nav-link:hover { color: #fff; }
+        .nav-link:hover::after { width: 100%; }
+        
+        /* Buttons */
+        .btn-primary {
+            position: relative; overflow: hidden;
+            background: var(--gold); color: #0f0f0f;
+            font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(201, 169, 110, 0.3);
+        }
+        
+        .btn-outline {
+            position: relative; border: 1px solid rgba(255,255,255,0.3);
+            color: #fff; font-weight: 500; letter-spacing: 0.05em;
+            transition: all 0.4s ease; overflow: hidden;
+        }
+        .btn-outline::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255,255,255,0.1);
+            transform: translateX(-100%); transition: transform 0.4s ease;
+        }
+        .btn-outline:hover::before { transform: translateX(0); }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+        
+        /* Section Reveal */
+        .reveal-section {
+            opacity: 0; transform: translateY(40px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal-section.revealed { opacity: 1; transform: translateY(0); }
+        
+        /* Dish Cards */
+        .dish-card {
+            position: relative; overflow: hidden;
+            background: #1a1a1a; border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dish-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.8) 100%);
+            z-index: 1; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .dish-card:hover::before { opacity: 1; }
+        .dish-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201, 169, 110, 0.3);
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.5), 0 0 30px rgba(201, 169, 110, 0.1);
+        }
+        .dish-card .card-image { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dish-card:hover .card-image { transform: scale(1.1); }
+        .dish-card .card-content { position: relative; z-index: 2; }
+        /* Add button always visible — no hover-to-reveal */
+        .dish-card .add-btn {
+            opacity: 1;
+            transform: none;
+        }
+        
+        /* Category Pills */
+        .category-pill {
+            position: relative; padding: 0.75rem 1.5rem;
+            border-radius: 9999px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.6);
+            font-weight: 500; font-size: 0.875rem;
+            transition: all 0.4s ease; cursor: pointer; overflow: hidden;
+        }
+        .category-pill::before {
+            content: ''; position: absolute; inset: 0; border-radius: 9999px;
+            background: linear-gradient(135deg, var(--primary), var(--primaryLight));
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .category-pill:hover, .category-pill.active {
+            color: #fff; border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(159, 18, 57, 0.3);
+        }
+        .category-pill:hover::before, .category-pill.active::before { opacity: 1; }
+        .category-pill span { position: relative; z-index: 1; }
+        
+        /* Testimonials */
+        .testimonial-card {
+            background: linear-gradient(135deg, rgba(26,26,26,0.8), rgba(36,36,36,0.6));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.5s ease;
+        }
+        .testimonial-card:hover {
+            border-color: rgba(201, 169, 110, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        /* Stats */
+        .stat-number {
+            font-family: 'Playfair Display', serif; font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Image Reveal */
+        .image-reveal { position: relative; overflow: hidden; }
+        .image-reveal::after {
+            content: ''; position: absolute; inset: 0;
+            background: var(--dark); transform: translateX(0);
+            transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .image-reveal.revealed::after { transform: translateX(100%); }
+        .image-reveal img {
+            transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            transform: scale(1.1);
+        }
+        .image-reveal.revealed img { transform: scale(1); }
+        
+        /* Slider Dots */
+        .slider-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4); background: transparent;
+            transition: all 0.4s ease; cursor: pointer; position: relative;
+        }
+        .slider-dot::after {
+            content: ''; position: absolute; inset: -4px;
+            border-radius: 50%; border: 1px solid transparent;
+            transition: all 0.4s ease;
+        }
+        .slider-dot.active {
+            background: var(--gold); border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.5);
+        }
+        .slider-dot.active::after { border-color: var(--gold); animation: pulse-dot 2s infinite; }
+        
+        @keyframes pulse-dot {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        /* Chatbot FAB - Support Call Style */
+        .chatbot-fab {
+            position: fixed; bottom: 6.5rem; right: 2rem;
+            width: 62px; height: 62px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1.5rem;
+            box-shadow: 0 8px 30px rgba(220, 38, 38, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            border: none; cursor: pointer;
+        }
+        .chatbot-fab::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(220, 38, 38, 0.4);
+            animation: call-ring 2s ease-out infinite;
+        }
+        .chatbot-fab::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            border: 2px solid rgba(220, 38, 38, 0.2);
+            animation: call-ring 2s ease-out infinite 0.4s;
+        }
+        .chatbot-fab:hover {
+            transform: scale(1.12);
+            box-shadow: 0 12px 40px rgba(220, 38, 38, 0.65);
+        }
+        @keyframes call-ring {
+            0%   { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        /* WhatsApp FAB */
+        .whatsapp-fab {
+            position: fixed; bottom: 2rem; right: 2rem;
+            width: 60px; height: 60px; background: #25d366;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1.75rem;
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50; animation: pulse-whatsapp 2s infinite;
+        }
+        .whatsapp-fab:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 15px 40px rgba(37, 211, 102, 0.5);
+        }
+        @keyframes pulse-whatsapp {
+            0%, 100% { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4); }
+            50% { box-shadow: 0 10px 40px rgba(37, 211, 102, 0.6); }
+        }
+        
+        /* Chat Sidebar */
+        .chat-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            max-width: 24rem;
+            height: 100vh;
+            height: 100dvh;
+            background-color: #18181b;
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-sidebar.open {
+            transform: translateX(0);
+        }
+        .chat-messages {
+            flex: 1 1 0%;
+            flex-grow: 1;
+            flex-shrink: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201, 169, 110, 0.5) transparent;
+            -webkit-overflow-scrolling: touch;
+        }
+        .chat-messages > * {
+            flex-shrink: 0;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(201, 169, 110, 0.5);
+            border-radius: 3px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(201, 169, 110, 0.8);
+        }
+        .chat-message {
+            max-width: 80%; padding: 1rem 1.25rem; border-radius: 1.25rem; font-size: 0.875rem; line-height: 1.6;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.12);
+            animation: messageSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .chat-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s ease;
+        }
+        .chat-message:hover::before {
+            left: 100%;
+        }
+        @keyframes messageSlideIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-message.user {
+            align-self: flex-end; background: linear-gradient(135deg, #c9a96e 0%, #a88a4f 100%); color: #0f0f0f; border-bottom-right-radius: 0.5rem;
+            font-weight: 500;
+            box-shadow: 0 8px 32px rgba(201, 169, 110, 0.4), 0 0 0 1px rgba(201, 169, 110, 0.3), inset 0 1px 0 0 rgba(255,255,255,0.3);
+        }
+        .chat-message.bot {
+            align-self: flex-start; background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.08) 100%); color: #fff; border-bottom-left-radius: 0.5rem;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 2px 0 0 rgba(255,255,255,0.15), 0 0 0 1px rgba(255,255,255,0.1);
+        }
+        .user-icon {
+            display: inline-flex; width: 28px; height: 28px; background: linear-gradient(135deg, #c9a96e 0%, #a88a4f 100%);
+            border-radius: 50%; align-items: center; justify-content: center; color: #0f0f0f;
+            box-shadow: 0 4px 12px rgba(201, 169, 110, 0.4); flex-shrink: 0;
+        }
+        .chat-message.bot .bot-icon {
+            display: inline-flex; width: 28px; height: 28px; background: linear-gradient(135deg, #9f1239 0%, #be185d 100%);
+            border-radius: 50%; margin-right: 0.75rem; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(159, 18, 57, 0.5), 0 0 0 3px rgba(159, 18, 57, 0.2);
+            position: relative;
+        }
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(159, 18, 57, 0.3);
+            animation: ripple 2s ease-out infinite;
+        }
+        @keyframes pulseIcon {
+            0%, 100% { box-shadow: 0 4px 12px rgba(159, 18, 57, 0.5), 0 0 0 3px rgba(159, 18, 57, 0.2), 0 0 20px rgba(159, 18, 57, 0.3); }
+            50% { box-shadow: 0 6px 20px rgba(159, 18, 57, 0.7), 0 0 0 6px rgba(159, 18, 57, 0.1), 0 0 30px rgba(159, 18, 57, 0.5); }
+        }
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .chat-input-container {
+            padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .chat-input {
+            flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            color: #fff; padding: 0.75rem 1rem; border-radius: 9999px; outline: none; transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .chat-input:focus {
+            border-color: var(--gold); background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.1), inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .chat-input::placeholder { color: rgba(255,255,255,0.3); }
+        .chat-send-btn {
+            width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--goldDark));
+            color: #0f0f0f; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease; border: none; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(201, 169, 110, 0.4);
+        }
+        .chat-send-btn:hover {
+            transform: scale(1.08) rotate(5deg); box-shadow: 0 6px 25px rgba(201, 169, 110, 0.6);
+        }
+        .chat-sidebar-header {
+            padding: 1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .chat-close-btn {
+            color: rgba(255,255,255,0.6); transition: color 0.3s ease; background: none; border: none; cursor: pointer;
+        }
+        .chat-close-btn:hover { color: #fff; }
+        .chat-input-container {
+            padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            flex-shrink: 0;
+        }
+        
+        /* Marquee */
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-flex; animation: marquee 30s linear infinite; }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        /* Footer */
+        .footer-link {
+            position: relative; color: rgba(255,255,255,0.5);
+            transition: color 0.3s ease; display: inline-block;
+        }
+        .footer-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 0; height: 1px; background: var(--gold);
+            transition: width 0.4s ease;
+        }
+        .footer-link:hover { color: #fff; }
+        .footer-link:hover::after { width: 100%; }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed; inset: 0;
+            background: rgba(15, 15, 15, 0.98);
+            backdrop-filter: blur(20px); z-index: 100;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 2rem;
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+        }
+        .mobile-menu.open { opacity: 1; pointer-events: all; }
+        .mobile-menu a {
+            font-family: 'Playfair Display', serif; font-size: 2rem; color: #fff;
+            opacity: 0; transform: translateY(30px); transition: all 0.5s ease;
+        }
+        .mobile-menu.open a { opacity: 1; transform: translateY(0); }
+        .mobile-menu.open a:nth-child(1) { transition-delay: 0.1s; }
+        .mobile-menu.open a:nth-child(2) { transition-delay: 0.2s; }
+        .mobile-menu.open a:nth-child(3) { transition-delay: 0.3s; }
+        .mobile-menu.open a:nth-child(4) { transition-delay: 0.4s; }
+        .mobile-menu.open a:nth-child(5) { transition-delay: 0.5s; }
+        
+        /* Hamburger */
+        .hamburger { width: 30px; height: 20px; position: relative; cursor: pointer; }
+        .hamburger span {
+            position: absolute; left: 0; width: 100%; height: 2px;
+            background: #fff; transition: all 0.4s ease;
+        }
+        .hamburger span:nth-child(1) { top: 0; }
+        .hamburger span:nth-child(2) { top: 50%; transform: translateY(-50%); }
+        .hamburger span:nth-child(3) { bottom: 0; }
+        .hamburger.active span:nth-child(1) { top: 50%; transform: translateY(-50%) rotate(45deg); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { bottom: 50%; transform: translateY(50%) rotate(-45deg); }
+        
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            color: rgba(255,255,255,0.6); font-size: 0.75rem;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            animation: bounce-scroll 2s infinite;
+        }
+        @keyframes bounce-scroll {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+        .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--gold), transparent); }
+        
+        /* Floating */
+        .floating-element { animation: float 6s ease-in-out infinite; }
+        .floating-element-delayed { animation: float 6s ease-in-out infinite; animation-delay: -3s; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--gold), #fff, var(--gold));
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; animation: shimmer 3s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Gold Divider */
+        .gold-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); border-radius: 2px; }
+        
+        /* Section Label */
+        .section-label {
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: 0.75rem; letter-spacing: 0.2em;
+            text-transform: uppercase; color: var(--gold);
+        }
+        
+        /* Price Tag */
+        .price-tag { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--gold); }
+        
+        /* Cart Badge */
+        .cart-badge {
+            position: absolute; top: -8px; right: -8px;
+            width: 20px; height: 20px; background: var(--gold);
+            color: #0f0f0f; font-size: 0.65rem; font-weight: 700;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            animation: bounce-in 0.5s ease;
+        }
+        @keyframes bounce-in {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Tag Badge */
+        .tag-badge {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            padding: 0.25rem 0.75rem; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 600;
+            background: rgba(159, 18, 57, 0.2); color: var(--primaryLight);
+            border: 1px solid rgba(159, 18, 57, 0.3);
+        }
+        
+        /* Chef Quote */
+        .chef-quote { position: relative; padding-left: 2rem; border-left: 3px solid var(--gold); }
+        .chef-quote::before {
+            content: '"'; position: absolute; top: -20px; left: -10px;
+            font-family: 'Playfair Display', serif; font-size: 6rem;
+            color: var(--gold); opacity: 0.3; line-height: 1;
+        }
+        
+        /* Process Steps */
+        .process-step { position: relative; }
+        /* Vertical line removed for cleaner design */
+        /* .process-step::before {
+            content: ''; position: absolute; left: 50%; top: 60px;
+            width: 2px; height: calc(100% - 60px);
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            transform: translateX(-50%);
+        }
+        .process-step:last-child::before { display: none; } */
+        .process-icon {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primaryDark));
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1.25rem;
+            box-shadow: 0 10px 30px rgba(159, 18, 57, 0.3);
+        }
+        
+        /* Newsletter */
+        .newsletter-input {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; transition: all 0.4s ease;
+        }
+        .newsletter-input:focus {
+            outline: none; border-color: var(--gold);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.1);
+        }
+        .newsletter-input::placeholder { color: rgba(255,255,255,0.3); }
+        
+        /* Social Icons */
+        .social-icon {
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.5); transition: all 0.4s ease;
+        }
+        .social-icon:hover {
+            border-color: var(--gold); color: var(--gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(201, 169, 110, 0.2);
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 100px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1a1a; border: 1px solid rgba(201, 169, 110, 0.3);
+            padding: 1rem 2rem; border-radius: 1rem;
+            display: flex; align-items: center; gap: 0.75rem;
+            color: #fff; font-weight: 500; z-index: 1000;
+            opacity: 0; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--gold); display: flex; align-items: center; justify-content: center;
+            color: #0f0f0f;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed; inset: 0; background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10000; transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loading-screen.hidden { opacity: 0; visibility: hidden; }
+        .loading-content {
+            text-align: center;
+        }
+        .loading-logo {
+            font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold);
+            margin-bottom: 2rem; letter-spacing: 0.1em;
+            animation: fadeSlideUp 1s ease-out;
+        }
+        .loading-spinner {
+            width: 60px; height: 60px;
+            border: 3px solid rgba(201, 169, 110, 0.1);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        .loading-text {
+            margin-top: 1.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Custom Cursor */
+        /* Custom cursor removed as requested */
+        /* .custom-cursor {
+            width: 20px; height: 20px; border: 2px solid var(--gold);
+            border-radius: 50%; position: fixed; pointer-events: none;
+            z-index: 9998; transition: transform 0.2s ease, opacity 0.2s ease;
+            mix-blend-mode: difference;
+        }
+        .custom-cursor.hovering { transform: scale(2); opacity: 0.5; } */
+        
+        /* Parallax */
+        .parallax-img { will-change: transform; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem !important; }
+            .process-step::before { left: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content flex flex-col items-center">
+            <div class="loading-logo font-display text-4xl text-gold mb-4 tracking-widest uppercase animate-pulse">Vyon London</div>
+            <div class="flex gap-4 items-center justify-center text-gold text-4xl mb-6 py-2">
+                <i class="fa-solid fa-utensils animate-bounce" style="animation-delay: 0.1s;"></i>
+                <i class="fa-solid fa-fire animate-pulse text-red-500"></i>
+                <i class="fa-solid fa-bell animate-bounce" style="animation-delay: 0.2s;"></i>
+            </div>
+            <div class="loading-text text-sm tracking-widest text-white/50 uppercase">Crafting Your Dining Experience...</div>
+        </div>
+    </div>
+    
+    <!-- Noise Overlay -->
+    <div class="noise-overlay"></div>
+    
+    <!-- Custom cursor removed as requested -->
+    <!-- <div class="custom-cursor hidden lg:block" id="customCursor"></div> -->
+    
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i class="fa-solid fa-check"></i></div>
+        <span id="toastMessage">Item added to cart</span>
+    </div>
+    
+    <!-- Chatbot FAB - Support Call Button -->
+    <button onclick="toggleChat()" class="chatbot-fab" title="Chat with Vyon Support">
+        <i class="fa-solid fa-headset"></i>
+    </button>
+    
+    <!-- WhatsApp FAB -->
+    <a href="https://wa.me/+94777864864" target="_blank" class="whatsapp-fab">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#menu" onclick="closeMobileMenu()">Menu</a>
+        <a href="#bestsellers" onclick="closeMobileMenu()">Best Sellers</a>
+        <a href="#about" onclick="closeMobileMenu()">About</a>
+        <a href="myorder.html" onclick="closeMobileMenu()">My Orders</a>
+        <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+    </div>
+
+    <!-- HEADER -->
+    <header class="glass-header fixed top-0 left-0 right-0 z-50" id="header">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg group-hover:scale-110 transition-transform duration-300">
+                        V
+                    </div>
+                    <div class="hidden sm:block">
+                        <div class="font-display font-bold text-lg text-white leading-tight">Vyon</div>
+                        <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-8" id="desktopNav">
+                    <a href="#menu" class="nav-link">Menu</a>
+                    <a href="#bestsellers" class="nav-link">Best Sellers</a>
+                    <a href="#about" class="nav-link" id="navAbout">About</a>
+                    <a href="myorder.html" class="nav-link">My Orders</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                    <a href="profile.html" class="nav-link hidden" id="profileNavLink">Profile</a>
+                </nav>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-4">
+                    <button class="p-3 hover:bg-white/5 rounded-full transition-all duration-300 group" onclick="toggleSearch()">
+                        <i class="fa-solid fa-magnifying-glass text-lg text-white/70 group-hover:text-gold transition-colors"></i>
+                    </button>
+                    
+                    <div class="relative hidden sm:flex" id="authContainer">
+                        <a href="authpage.html" class="flex items-center gap-2 px-5 py-2.5 border border-white/10 rounded-full hover:border-gold/50 transition-all duration-300 group" id="authLink">
+                            <i class="fa-regular fa-user text-white/70 group-hover:text-gold transition-colors"></i>
+                            <span class="text-sm font-medium text-white/70 group-hover:text-gold transition-colors">Login</span>
+                        </a>
+                        
+                        <!-- User Dropdown Menu -->
+                        <div id="userDropdown" class="absolute top-full right-0 mt-2 w-48 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl hidden z-50">
+                            <div class="p-2">
+                                <a href="profile.html" class="flex items-center gap-3 px-4 py-3 text-white/80 hover:text-gold hover:bg-white/5 rounded-lg transition-all">
+                                    <i class="fa-solid fa-user-circle text-gold"></i>
+                                    <span>Profile</span>
+                                </a>
+                                <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-white/80 hover:text-red-400 hover:bg-white/5 rounded-lg transition-all">
+                                    <i class="fa-solid fa-right-from-bracket text-red-400"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="handleCartClick()" class="relative bg-primary hover:bg-primaryDark text-white px-5 py-2.5 rounded-full flex items-center gap-2 font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-primary/30 hidden" id="cartButton">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="hidden sm:inline text-sm">Cart</span>
+                        <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
+                    </button>
+                    
+                    <!-- Mobile Toggle -->
+                    <button class="lg:hidden p-2" onclick="toggleMobileMenu()">
+                        <div class="hamburger" id="hamburger">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero-section">
+        <div class="hero-slide active" style="background-image: url('./Images/hero-1.jpg')" data-slide="0"></div>
+        <div class="hero-slide" style="background-image: url('./Images/hero-2.jpg')" data-slide="1"></div>
+        <div class="hero-slide" style="background-image: url('./Images/hero-3.jpg')" data-slide="2"></div>
+        
+        <div class="hero-overlay"></div>
+        
+        <div class="absolute inset-0 flex items-center z-30">
+            <div class="max-w-7xl mx-auto px-6 w-full">
+                <div class="max-w-3xl">
+                    <div class="hero-subtitle font-elegant text-gold text-xl md:text-2xl mb-4 opacity-0 italic tracking-wider" id="heroSubtitle">Vyon London</div>
+                    <h1 class="hero-title font-display text-5xl md:text-7xl lg:text-8xl text-white mb-6 opacity-0 leading-tight" id="heroTitle">
+                        Prepared Fresh.<br><span class="gradient-text font-display italic">Delivered with Love.</span>
+                    </h1>
+                    <p class="font-elegant text-lg md:text-xl text-white/70 mb-10 max-w-xl leading-relaxed opacity-0 not-italic" id="heroDesc">
+                        Experience authentic Sri Lankan and International flavours, crafted by our master chefs and delivered hot to your doorstep.
+                    </p>
+                    <div class="flex flex-wrap gap-4 opacity-0" id="heroCta">
+                        <button onclick="document.getElementById('bestsellers').scrollIntoView({behavior:'smooth'})" class="btn-primary px-10 py-4 rounded-full text-sm">
+                            Order Now <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                        <button onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})" class="btn-outline px-10 py-4 rounded-full text-sm">
+                            Explore Menu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-10 z-40">
+            <div class="flex gap-4">
+                <button onclick="changeSlide(0)" class="slider-dot active" data-dot="0"></button>
+                <button onclick="changeSlide(1)" class="slider-dot" data-dot="1"></button>
+                <button onclick="changeSlide(2)" class="slider-dot" data-dot="2"></button>
+            </div>
+            <div class="flex flex-col items-center gap-2 animate-bounce">
+                <span class="text-white/40 text-xs tracking-widest uppercase">Scroll</span>
+                <div class="w-px h-8 bg-gradient-to-b from-gold to-transparent"></div>
+            </div>
+        </div>
+        
+        <div class="absolute right-8 top-1/2 -translate-y-1/2 hidden xl:flex flex-col items-center gap-6 z-40">
+            <div class="w-px h-20 bg-gradient-to-b from-transparent via-gold/50 to-transparent"></div>
+            <div class="text-white/40 text-xs tracking-widest uppercase" style="writing-mode: vertical-rl;">Est. 1995</div>
+            <div class="w-px h-20 bg-gradient-to-b from-transparent via-gold/50 to-transparent"></div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="py-6 bg-darkElevated border-y border-white/5 overflow-hidden">
+        <div class="marquee-container">
+            <div class="marquee-content">
+                <span class="inline-flex items-center gap-8 px-8 text-white/30 text-sm font-medium tracking-widest uppercase">
+                    <i class="fa-solid fa-star text-gold"></i> Authentic Sri Lankan Cuisine
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> International Fine Dining
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> Fresh Ingredients Daily
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> Premium Delivery Service
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> 5-Star Hotel Quality
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                </span>
+                <span class="inline-flex items-center gap-8 px-8 text-white/30 text-sm font-medium tracking-widest uppercase">
+                    <i class="fa-solid fa-star text-gold"></i> Authentic Sri Lankan Cuisine
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> International Fine Dining
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> Fresh Ingredients Daily
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> Premium Delivery Service
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                    <i class="fa-solid fa-star text-gold"></i> 5-Star Hotel Quality
+                    <span class="w-2 h-2 rounded-full bg-gold/30"></span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about" class="py-24 md:py-32 bg-dark relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <div class="image-reveal rounded-3xl overflow-hidden shadow-2xl revealed" id="aboutImg1">
+                        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&h=800&fit=crop" alt="Gourmet Dining" class="w-full h-80 md:h-96 object-cover parallax-img">
+                    </div>
+                    <div class="image-reveal rounded-3xl overflow-hidden shadow-2xl absolute -bottom-12 -right-8 w-2/3 border-4 border-dark revealed" id="aboutImg2">
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&h=600&fit=crop" alt="Fine Dining" class="w-full h-48 md:h-64 object-cover parallax-img">
+                    </div>
+                    <div class="absolute -top-6 -left-6 bg-gradient-to-br from-primary to-primaryDark text-white p-6 rounded-2xl shadow-xl floating-element">
+                        <div class="text-3xl font-display font-bold">25+</div>
+                        <div class="text-xs text-white/70 mt-1">Years of Excellence</div>
+                    </div>
+                </div>
+                
+                <div class="lg:pl-8">
+                    <div class="section-label mb-4 reveal-section">About Us</div>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-6 leading-tight reveal-section">
+                        Giving Your Hunger a <span class="gradient-text">Safer, Faster</span> & Better Alternative
+                    </h2>
+                    <div class="gold-divider mb-8 reveal-section"></div>
+                    <div class="space-y-6 text-white/60 text-lg leading-relaxed reveal-section">
+                        <p>Craving Biryani, Paella, or Japanese dishes? Get them delivered fresh from Alhambra and Gardenia at Vyon London. Our master chefs bring decades of culinary expertise to every dish.</p>
+                        <p>From the heart of Colombo 03, we serve authentic Sri Lankan flavors alongside international gourmet cuisine. Every meal is prepared with premium ingredients and delivered with the care you deserve.</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-8 mt-12" id="statsSection">
+                        <div class="text-center">
+                            <div class="stat-number text-3xl md:text-4xl" id="stat1">0</div>
+                            <div class="text-white/40 text-sm mt-2">Signature Dishes</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="stat-number text-3xl md:text-4xl" id="stat2">0</div>
+                            <div class="text-white/40 text-sm mt-2">Expert Chefs</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="stat-number text-3xl md:text-4xl" id="stat3">0</div>
+                            <div class="text-white/40 text-sm mt-2">K+ Happy Customers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHEF QUOTE -->
+    <section class="py-24 bg-darkElevated relative">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="chef-quote inline-block text-left reveal-section">
+                <p class="font-elegant text-2xl md:text-3xl text-white/80 italic leading-relaxed mb-6">
+                    Every dish tells a story. We don't just cook food; we craft experiences that linger in your memory long after the last bite.
+                </p>
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-gold to-goldDark flex items-center justify-center text-dark font-bold">
+                        <i class="fa-solid fa-user-chef"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-white">Executive Chef</div>
+                        <div class="text-gold text-sm">Vyon London</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BEST SELLERS -->
+    <section id="bestsellers" class="py-24 md:py-32 bg-dark relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-primary/5 pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16">
+                <div class="section-label mb-4 reveal-section">Our Selection</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4 reveal-section">Best Selling Dishes</h2>
+                <div class="gold-divider mx-auto mb-6 reveal-section"></div>
+                <p class="text-white/50 max-w-2xl mx-auto reveal-section">Handpicked favorites from our master chefs, loved by thousands of customers across Colombo</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-3 mb-16 reveal-section">
+                <button class="category-pill active" onclick="filterCategory(this, 'all')"><span>All</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'italian')"><span>Italian</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'srilankan')"><span>Sri Lankan</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'salads')"><span>Salads</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'desserts')"><span>Desserts</span></button>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="dishesGrid">
+                <!-- Dishes will be loaded dynamically -->
+            </div>
+            
+            <div class="text-center mt-16 reveal-section">
+                <a href="fullmenu.html" class="btn-outline px-10 py-4 rounded-full text-sm inline-block">
+                    View Full Menu <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="process" class="py-24 md:py-32 bg-darkElevated relative overflow-hidden">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-20">
+                <div class="section-label mb-4 reveal-section">Process</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4 reveal-section">How It Works</h2>
+                <div class="gold-divider mx-auto mb-6 reveal-section"></div>
+                <p class="text-white/50 max-w-2xl mx-auto reveal-section">From kitchen to your doorstep in three simple steps</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-12 relative">
+                <div class="process-step text-center reveal-section">
+                    <div class="process-icon mx-auto mb-6">
+                        <i class="fa-solid fa-mobile-screen"></i>
+                    </div>
+                    <div class="text-gold font-display font-bold text-xl mb-3">01</div>
+                    <h3 class="font-display font-semibold text-xl text-white mb-3">Choose Your Dish</h3>
+                    <p class="text-white/50 text-sm leading-relaxed">Browse our curated menu of 50+ signature dishes from Alhambra and Gardenia restaurants.</p>
+                </div>
+                
+                <div class="process-step text-center reveal-section">
+                    <div class="process-icon mx-auto mb-6">
+                        <i class="fa-solid fa-fire-burner"></i>
+                    </div>
+                    <div class="text-gold font-display font-bold text-xl mb-3">02</div>
+                    <h3 class="font-display font-semibold text-xl text-white mb-3">Chef Prepares</h3>
+                    <p class="text-white/50 text-sm leading-relaxed">Our master chefs prepare your order with fresh ingredients and authentic recipes.</p>
+                </div>
+                
+                <div class="process-step text-center reveal-section">
+                    <div class="process-icon mx-auto mb-6">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div class="text-gold font-display font-bold text-xl mb-3">03</div>
+                    <h3 class="font-display font-semibold text-xl text-white mb-3">Hot Delivery</h3>
+                    <p class="text-white/50 text-sm leading-relaxed">Premium delivery service ensures your food arrives hot and fresh within 45 minutes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JOIN OUR FLEET -->
+    <section class="py-24 bg-darkElevated relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-gold/10 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-12">
+            <div class="flex-1 text-center md:text-left">
+                <div class="section-label mb-4 reveal-section">Careers</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-6 reveal-section">Join Our Delivery Fleet</h2>
+                <p class="text-white/50 mb-8 max-w-lg mx-auto md:mx-0 reveal-section">Become a Vyon London rider and earn competitive rates while delivering premium culinary experiences across the city.</p>
+                <div class="reveal-section">
+                    <a href="career.html" class="btn-primary px-8 py-4 rounded-full text-sm inline-block">Apply as Rider <i class="fa-solid fa-motorcycle ml-2"></i></a>
+                </div>
+            </div>
+            <div class="flex-1 flex justify-center reveal-section">
+                <div class="relative w-72 h-72 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-primary/20 to-gold/20 flex items-center justify-center p-8 backdrop-blur-sm border border-white/10">
+                    <i class="fa-solid fa-motorcycle text-8xl text-white/80"></i>
+                    <div class="absolute top-10 right-10 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
+                    <div class="absolute bottom-10 left-10 w-24 h-24 bg-primary/20 rounded-full blur-xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-24 md:py-32 bg-dark relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <div class="section-label mb-4 reveal-section">Testimonials</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4 reveal-section">What Our Guests Say</h2>
+                <div class="gold-divider mx-auto reveal-section"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="testimonial-card rounded-3xl p-8 reveal-section">
+                    <div class="text-gold text-sm mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="text-white/70 mb-6 leading-relaxed">"The Chicken Biryani Sawan was absolutely incredible. Authentic flavors that reminded me of home. Delivery was prompt and the food was steaming hot!"</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-bold">SK</div>
+                        <div>
+                            <div class="font-semibold text-white">Sarah Kumar</div>
+                            <div class="text-white/40 text-sm">Colombo 07</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card rounded-3xl p-8 reveal-section">
+                    <div class="text-gold text-sm mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="text-white/70 mb-6 leading-relaxed">"Best pasta I've had outside of Italy. The Pasta Alla Boscaiola is a masterpiece. Vyon's delivery service is truly premium quality."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-gold to-goldDark flex items-center justify-center text-dark font-bold">MR</div>
+                        <div>
+                            <div class="font-semibold text-white">Michael Rodriguez</div>
+                            <div class="text-white/40 text-sm">Colombo 03</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card rounded-3xl p-8 reveal-section">
+                    <div class="text-gold text-sm mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                    <p class="text-white/70 mb-6 leading-relaxed">"Ordered the Seafood Paella for a family dinner. Everyone was impressed! The portion was generous and the flavors were perfectly balanced."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primaryLight to-primary flex items-center justify-center text-white font-bold">AP</div>
+                        <div>
+                            <div class="font-semibold text-white">Amara Perera</div>
+                            <div class="text-white/40 text-sm">Colombo 05</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="py-24 bg-darkElevated relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-gold/10 pointer-events-none"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <div class="section-label mb-4 reveal-section">Stay Updated</div>
+            <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-6 reveal-section">Join Our Culinary Journey</h2>
+            <p class="text-white/50 mb-10 reveal-section">Subscribe for exclusive offers, new menu previews, and special event invitations.</p>
+            <div class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto reveal-section">
+                <input type="email" placeholder="Enter your email" class="newsletter-input flex-1 px-6 py-4 rounded-full text-sm">
+                <button class="btn-primary px-8 py-4 rounded-full text-sm whitespace-nowrap">Subscribe</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="contact" class="bg-zinc-950 text-zinc-400 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <div class="lg:col-span-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg">V</div>
+                        <div>
+                            <div class="font-display font-bold text-lg text-white leading-tight">Vyon</div>
+                            <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                        </div>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-6">123 Oxford Street, London, W1D 2JD</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-white mb-6 font-semibold text-sm tracking-widest uppercase">Quick Links</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" class="footer-link">Our Menu</a></li>
+                        <li><a href="#" class="footer-link">Delivery Areas</a></li>
+                        <li><a href="#" class="footer-link">About Us</a></li>
+                        <li><a href="career.html" class="footer-link">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white mb-6 font-semibold text-sm tracking-widest uppercase">Contact</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-phone text-gold text-xs"></i> (+94) 777 864 864</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-envelope text-gold text-xs"></i> orders@vyonlondon.com</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-clock text-gold text-xs"></i> 10:00 AM - 10:00 PM</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white mb-6 font-semibold text-sm tracking-widest uppercase">Payment</h4>
+                    <div class="flex gap-4 mb-6">
+                        <div class="w-12 h-8 bg-white/10 rounded flex items-center justify-center text-xs text-white/60">VISA</div>
+                        <div class="w-12 h-8 bg-white/10 rounded flex items-center justify-center text-xs text-white/60">MC</div>
+                        <div class="w-12 h-8 bg-white/10 rounded flex items-center justify-center text-xs text-white/60">AMEX</div>
+                    </div>
+                    <p class="text-xs text-white/30">Secure payment processing. Your data is protected with 256-bit encryption.</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-sm text-white/30">© 2026 Vyon London. All rights reserved.</div>
+                <div class="flex gap-6 text-sm">
+                    <a href="#" class="footer-link text-xs">Privacy Policy</a>
+                    <a href="#" class="footer-link text-xs">Terms of Service</a>
+                    <a href="#" class="footer-link text-xs">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-zinc-900 transform translate-x-full transition-transform duration-500 z-50 shadow-2xl">
+        <div class="h-full flex flex-col">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                <h3 class="font-display text-2xl font-bold text-white">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-white/60 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+                <div class="text-center text-white/40 py-12">
+                    <i class="fa-solid fa-shopping-cart text-4xl mb-4"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="p-6 border-t border-white/10">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-white/60">Subtotal</span>
+                    <span id="cart-total" class="text-white font-bold text-xl">LKR 0</span>
+                </div>
+                <button onclick="proceedToCheckout()" class="w-full btn-primary py-4 rounded-xl font-semibold">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div id="search-overlay" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 hidden">
+        <div class="max-w-3xl mx-auto px-6 py-20">
+            <div class="flex items-center gap-4 mb-8">
+                <i class="fa-solid fa-search text-white/40 text-2xl"></i>
+                <input type="text" id="search-input" placeholder="Search for dishes..." class="flex-1 bg-transparent text-white text-2xl outline-none placeholder-white/30">
+                <button onclick="toggleSearch()" class="text-white/60 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+            <div id="search-results" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-40 hidden">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="#menu" onclick="closeMobileMenu()" class="text-white text-2xl font-display hover:text-gold transition-colors">Menu</a>
+            <a href="#bestsellers" onclick="closeMobileMenu()" class="text-white text-2xl font-display hover:text-gold transition-colors">Best Sellers</a>
+            <a href="#about" onclick="closeMobileMenu()" class="text-white text-2xl font-display hover:text-gold transition-colors" id="mobileNavAbout">About</a>
+            <a href="myorder.html" onclick="closeMobileMenu()" class="text-white text-2xl font-display hover:text-gold transition-colors">My Orders</a>
+            <a href="#contact" onclick="closeMobileMenu()" class="text-white text-2xl font-display hover:text-gold transition-colors">Contact</a>
+        </div>
+        <button onclick="closeMobileMenu()" class="absolute top-6 right-6 text-white/60 hover:text-white transition-colors">
+            <i class="fa-solid fa-xmark text-3xl"></i>
+        </button>
+    </div>
+
+    <div class="noise-overlay"></div>
+
+    <!-- Chat Sidebar -->
+    <div id="chat-sidebar" class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center">
+                    <i class="fa-solid fa-robot text-white"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-white">Vyon Assistant</h3>
+                    <p class="text-white/40 text-xs">AI Chat Support</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="chat-close-btn">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="chat-message bot">
+                <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                    <div class="bot-icon">🤖</div>
+                    <div style="flex: 1; line-height: 1.6;">
+                        Hello! 👋 I'm your Vyon London assistant. I can help you with:<br><br>
+                        • Menu recommendations<br>
+                        • Order status<br>
+                        • Delivery information<br>
+                        • Restaurant hours<br>
+                        • Dietary options<br><br>
+                        What would you like to know?
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type your message..." autocomplete="off" onkeydown="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()" class="chat-send-btn flex items-center justify-center">
+                <i class="fa-solid fa-paper-plane" style="color: #ffffff; font-size: 1rem;"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="dishes_data.js"></script>
+    <script>
+        // Cart State
+        let cart = [];
+        let cartTotal = 0;
+        let currentUser = null;
+        let menuItems = [];
+
+        // Fallback sample menu items
+        const SAMPLE_MENU = [
+            { id: 1, name: 'Pasta Alla Boscaiola', restaurant: 'Gardenia Restaurant', category: 'italian', price: 2950, rating: 4.8, image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&fit=crop', description: 'Creamy mushroom sauce with fresh herbs', tags: ['popular'] },
+            { id: 2, name: 'Classic Caprese Salad', restaurant: 'Gardenia Restaurant', category: 'salads', price: 1850, rating: 5.0, image: 'https://images.unsplash.com/photo-1592417817098-8fd3d9eb14a5?w=800&fit=crop', description: 'Fresh buffalo mozzarella with heirloom tomatoes', tags: ['fresh'] },
+            { id: 3, name: 'Chicken Biryani Sawan', restaurant: 'Alhambra Restaurant', category: 'srilankan', price: 4850, rating: 4.9, image: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=800&fit=crop', description: 'Aromatic basmati rice with saffron, serves 4-5', tags: ['premium', 'family'] },
+            { id: 4, name: 'Wood-Fired Margherita', restaurant: 'Gardenia Restaurant', category: 'italian', price: 2450, rating: 4.7, image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800&fit=crop', description: 'San Marzano tomatoes with buffalo mozzarella', tags: ['vegetarian'] },
+            { id: 5, name: 'Seafood Paella', restaurant: 'Alhambra Restaurant', category: 'seafood', price: 5250, rating: 4.8, image: 'https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=800&fit=crop', description: 'Spanish paella with prawns and mussels', tags: ['popular'] },
+            { id: 6, name: 'Chocolate Lava Cake', restaurant: 'Gardenia Restaurant', category: 'desserts', price: 1450, rating: 4.9, image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=800&fit=crop', description: 'Belgian chocolate with vanilla ice cream', tags: ["chef's pick"] },
+            { id: 7, name: 'Fish Ambul Thiyal', restaurant: 'Alhambra Restaurant', category: 'srilankan', price: 3200, rating: 4.6, image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&fit=crop', description: 'Sour fish curry with goraka, a Sri Lankan classic', tags: ['spicy'] },
+            { id: 8, name: 'Tiramisu', restaurant: 'Gardenia Restaurant', category: 'desserts', price: 1750, rating: 4.9, image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800&fit=crop', description: 'Classic Italian dessert with espresso and mascarpone', tags: ["chef's pick"] }
+        ];
+
+        // Animated counter for stats
+        function animateCounter(element, target, duration = 2000) {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current);
+            }, 16);
+        }
+        
+        // Initialize stat counters with random values
+        function initStatCounters() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            const targets = [
+                Math.floor(Math.random() * 30) + 40,  // 40-70 Signature Dishes
+                Math.floor(Math.random() * 10) + 12,  // 12-22 Expert Chefs
+                Math.floor(Math.random() * 5) + 8     // 8-13K Happy Customers
+            ];
+            
+            statNumbers.forEach((el, index) => {
+                if (targets[index] !== undefined) {
+                    el.setAttribute('data-target', targets[index]);
+                }
+            });
+        }
+        
+        // Animate stats counters
+        function animateStats() {
+            const stat1 = document.getElementById('stat1');
+            const stat2 = document.getElementById('stat2');
+            const stat3 = document.getElementById('stat3');
+            
+            if (!stat1 || !stat2 || !stat3) {
+                console.warn('Stats elements not found');
+                return;
+            }
+            
+            // Force stats section to be visible
+            const statsSection = document.getElementById('statsSection');
+            if (statsSection) {
+                statsSection.style.cssText = 'opacity: 1 !important; transform: translateY(0) !important; visibility: visible !important;';
+                statsSection.parentElement.style.cssText = 'opacity: 1 !important; transform: translateY(0) !important; visibility: visible !important;';
+            }
+            
+            // Generate random values ONCE and store them
+            const target1 = Math.floor(Math.random() * 30) + 40;  // 40-70
+            const target2 = Math.floor(Math.random() * 10) + 12;  // 12-22
+            const target3 = Math.floor(Math.random() * 5) + 8;    // 8-13
+            
+            // Directly set values without animation delay
+            stat1.textContent = target1;
+            stat2.textContent = target2;
+            stat3.textContent = target3;
+        }
+        
+        // Load menu items from DB and render inside Bestsellers section (top 8 dishes)
+        async function loadMenuAndRender() {
+            // Always set fallback first so the grid is NEVER empty
+            menuItems = typeof DISHES_DATA !== 'undefined' ? DISHES_DATA : SAMPLE_MENU;
+            renderBestsellers();
+        }
+
+        function renderBestsellers() {
+            const grid = document.getElementById('dishesGrid');
+            if (!grid) return;
+
+            if (!menuItems || menuItems.length === 0) {
+                grid.innerHTML = '<p class="text-white/40 text-center col-span-3 py-16">No dishes found.</p>';
+                return;
+            }
+
+            // Sort by rating desc, take top 8
+            const itemsToRender = [...menuItems]
+                .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                .slice(0, 9);
+
+            grid.innerHTML = itemsToRender.map((item, idx) => {
+                const delay = idx * 60;
+                const safeName = (item.name || '').replace(/'/g, "\\'");
+                const imgSrc = item.image || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&fit=crop';
+
+                const tagHtml = (item.tags || []).map(tag => {
+                    if (tag === 'popular')    return '<span class="tag-badge"><i class="fa-solid fa-fire text-xs"></i> Popular</span>';
+                    if (tag === 'fresh')      return '<span class="tag-badge" style="background:rgba(34,197,94,.2);color:#22c55e;border-color:rgba(34,197,94,.3)"><i class="fa-solid fa-leaf text-xs"></i> Fresh</span>';
+                    if (tag === 'premium')    return '<span class="tag-badge"><i class="fa-solid fa-crown text-xs"></i> Premium</span>';
+                    if (tag === 'family')     return '<span class="tag-badge" style="background:rgba(201,169,110,.2);color:var(--gold);border-color:rgba(201,169,110,.3)"><i class="fa-solid fa-users text-xs"></i> Family</span>';
+                    if (tag === 'vegetarian') return '<span class="tag-badge" style="background:rgba(34,197,94,.2);color:#22c55e;border-color:rgba(34,197,94,.3)"><i class="fa-solid fa-leaf text-xs"></i> Veg</span>';
+                    if (tag === 'spicy')      return '<span class="tag-badge" style="background:rgba(239,68,68,.2);color:#ef4444;border-color:rgba(239,68,68,.3)"><i class="fa-solid fa-pepper-hot text-xs"></i> Spicy</span>';
+                    return `<span class="tag-badge">${tag}</span>`;
+                }).join('');
+
+                return `
+                <div class="dish-card rounded-3xl overflow-hidden" data-category="${item.category || 'other'}" style="animation-delay:${delay}ms">
+                    <div class="relative overflow-hidden">
+                        <img src="${imgSrc}" class="card-image w-full h-64 object-cover" alt="${item.name}"
+                             onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&fit=crop'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+                        <div class="absolute top-4 left-4 flex gap-2 z-10 flex-wrap">${tagHtml}</div>
+                        <div class="absolute top-4 right-4 z-10">
+                            <button onclick="toggleFavorite(this)" class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white hover:text-red-400 transition-all">
+                                <i class="fa-regular fa-heart text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-3 left-4 z-10 flex items-center gap-1 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full">
+                            <i class="fa-solid fa-star text-gold text-xs"></i>
+                            <span class="text-white text-xs font-semibold">${item.rating || '4.5'}</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-display font-bold text-xl text-white mb-1 leading-tight">${item.name}</h4>
+                        <p class="text-white/40 text-xs mb-1">${item.restaurant || ''}</p>
+                        <p class="text-white/25 text-xs mb-5 leading-relaxed">${item.description || ''}</p>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-gold font-bold text-xl">LKR ${Number(item.price || 0).toLocaleString()}</span>
+                            <button onclick="addToCart(this,'${safeName}',${item.price || 0})"
+                                class="flex items-center gap-2 bg-primary hover:bg-primaryDark text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-primary/30 active:scale-95">
+                                <i class="fa-solid fa-plus text-xs"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) stars += '<i class="fa-solid fa-star"></i>';
+                else if (i - 0.5 <= rating) stars += '<i class="fa-solid fa-star-half-stroke"></i>';
+                else stars += '<i class="fa-regular fa-star"></i>';
+            }
+            return stars;
+        }
+
+        function toggleFavorite(button) {
+            const icon = button.querySelector('i');
+            if (icon.classList.contains('fa-regular')) {
+                icon.classList.replace('fa-regular', 'fa-solid');
+                button.classList.add('text-red-400');
+                showToast('Added to favorites!');
+            } else {
+                icon.classList.replace('fa-solid', 'fa-regular');
+                button.classList.remove('text-red-400');
+            }
+        }
+
+        // Load cart from database (for logged-in users)
+        async function loadCartFromDB() {
+            if (!currentUser) return;
+            try {
+                const savedCart = localStorage.getItem('vyonCart');
+                if (savedCart) {
+                    const localCart = JSON.parse(savedCart);
+                    if (localCart.length > 0) {
+                        await fetch('/api/cart/sync', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ userId: currentUser.id, items: localCart })
+                        });
+                        localStorage.removeItem('vyonCart');
+                    }
+                }
+                
+                const response = await fetch('/api/cart/' + currentUser.id);
+                const data = await response.json();
+                if (data.items && Array.isArray(data.items)) {
+                    cart = data.items.map(item => ({
+                        name: item.item_name,
+                        price: item.item_price,
+                        quantity: item.quantity
+                    }));
+                    updateCartBadge();
+                    renderCartItems();
+                }
+            } catch (error) {
+                console.error('Failed to load cart from DB:', error);
+            }
+        }
+        
+        async function syncCartToDB() {
+            if (!currentUser || cart.length === 0) return;
+            try {
+                await fetch('/api/cart/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUser.id, items: cart })
+                });
+            } catch (error) {
+                console.error('Failed to sync cart to DB:', error);
+            }
+        }
+
+        // Check authentication status
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if (user) {
+                currentUser = JSON.parse(user);
+                updateAuthUI();
+                loadCartFromDB();
+            } else {
+                currentUser = null;
+                cart = [];
+                updateCartBadge();
+                renderCartItems();
+                updateAuthUI();
+            }
+        }
+
+        // Update auth UI in header
+        function updateAuthUI() {
+            const authLink = document.getElementById('authLink');
+            const profileNavLink = document.getElementById('profileNavLink');
+            const cartButton = document.getElementById('cartButton');
+            const cartSidebar = document.getElementById('cart-sidebar');
+            const navAbout = document.getElementById('navAbout');
+            const mobileNavAbout = document.getElementById('mobileNavAbout');
+            
+            if (currentUser) {
+                if (authLink) {
+                    authLink.innerHTML = '<i class="fa-solid fa-user text-gold"></i><span class="text-sm font-medium text-gold">' + currentUser.name.split(' ')[0] + '</span>';
+                    authLink.href = '#';
+                    authLink.onclick = function(e) {
+                        e.preventDefault();
+                        toggleUserDropdown();
+                    };
+                }
+                if (profileNavLink) profileNavLink.classList.remove('hidden');
+                if (cartButton) cartButton.style.display = 'flex';
+                if (cartSidebar) cartSidebar.classList.remove('hidden');
+                
+                // Show Games instead of About for customers
+                if (currentUser.role !== 'admin' && currentUser.role !== 'rider') {
+                    if (navAbout) {
+                        navAbout.href = 'games.html';
+                        navAbout.innerHTML = 'Games 🎮';
+                    }
+                    if (mobileNavAbout) {
+                        mobileNavAbout.href = 'games.html';
+                        mobileNavAbout.innerHTML = 'Games 🎮';
+                    }
+                }
+            } else {
+                if (cartButton) cartButton.style.display = 'none';
+                if (cartSidebar) cartSidebar.classList.add('hidden');
+            }
+        }
+        
+        
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        }
+        
+        // Logout function
+        async function logout() {
+            if (currentUser && cart.length > 0) {
+                try {
+                    await fetch('/api/cart/sync', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userId: currentUser.id, items: cart })
+                    });
+                } catch (e) {}
+            }
+            try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+            localStorage.removeItem('user');
+            localStorage.removeItem('vyonCart');
+            cart = [];
+            currentUser = null;
+            updateCartBadge();
+            renderCartItems();
+            updateAuthUI();
+            window.location.href = 'index.html';
+        }
+
+        function toggleCart() {
+            const cartSidebar = document.getElementById('cart-sidebar');
+            if (cartSidebar) cartSidebar.classList.toggle('translate-x-full');
+        }
+
+        function toggleSearch() {
+            const searchOverlay = document.getElementById('search-overlay');
+            if (searchOverlay) {
+                searchOverlay.classList.toggle('hidden');
+                if (!searchOverlay.classList.contains('hidden')) {
+                    document.getElementById('search-input')?.focus();
+                }
+            }
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) mobileMenu.classList.toggle('hidden');
+        }
+
+        function closeMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+        }
+
+        // Add to Cart
+        async function addToCart(button, name, price) {
+            if (!currentUser) {
+                showToast('⚠️ Please login first to add items to cart!');
+                setTimeout(() => { window.location.href = 'authpage.html'; }, 1500);
+                return;
+            }
+
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ name, price: Number(price), quantity: 1 });
+            }
+            
+            saveCart();
+            updateCartBadge();
+            renderCartItems();
+            await syncCartToDB();
+            
+            // Visual feedback
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-check mr-2"></i>Added';
+            button.style.background = '#16a34a';
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+            }, 1500);
+            
+            showToast(`${name} added to cart!`);
+        }
+
+        function updateCartBadge() {
+            const cartBadge = document.getElementById('cartBadge');
+            if (!cartBadge) return;
+            const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
+            if (itemCount > 0) {
+                cartBadge.style.display = 'flex';
+                cartBadge.textContent = itemCount;
+            } else {
+                cartBadge.style.display = 'none';
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('vyonCart', JSON.stringify(cart));
+        }
+
+        function updateCartQuantity(name, delta) {
+            const item = cart.find(i => i.name === name);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.name !== name);
+                }
+            }
+            saveCart();
+            updateCartBadge();
+            renderCartItems();
+            syncCartToDB();
+        }
+
+        function removeFromCartByName(name) {
+            cart = cart.filter(i => i.name !== name);
+            saveCart();
+            updateCartBadge();
+            renderCartItems();
+            syncCartToDB();
+        }
+
+        // Render Cart Items inside Sidebar
+        function renderCartItems() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            if (!cartItemsContainer) return;
+            
+            saveCart();
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center text-white/40 py-12">
+                        <i class="fa-solid fa-shopping-cart text-4xl mb-4 block"></i>
+                        <p class="text-lg font-medium mb-1">Your cart is empty</p>
+                        <p class="text-sm">Add some delicious dishes!</p>
+                    </div>`;
+                if (cartTotalElement) cartTotalElement.textContent = 'LKR 0';
+                cartTotal = 0;
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between mb-4 p-4 bg-white/5 rounded-xl">
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="text-white font-semibold text-sm truncate">${item.name}</h4>
+                            <p class="text-white/60 text-xs">LKR ${Number(item.price).toLocaleString()}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateCartQuantity('${item.name.replace(/'/g, "\\'")}', -1)" class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors font-bold">-</button>
+                            <span class="text-white w-6 text-center font-semibold">${item.quantity}</span>
+                            <button onclick="updateCartQuantity('${item.name.replace(/'/g, "\\'")}', 1)" class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors font-bold">+</button>
+                        </div>
+                        <button onclick="removeFromCartByName('${item.name.replace(/'/g, "\\'")}')" class="text-red-400 hover:text-red-300 transition-colors ml-2">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+                
+                cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                if (cartTotalElement) cartTotalElement.textContent = `LKR ${cartTotal.toLocaleString()}`;
+            }
+        }
+
+        // Proceed to Checkout
+        function proceedToCheckout() {
+            if (!currentUser) {
+                showToast('⚠️ Please login first to checkout!');
+                setTimeout(() => { window.location.href = '/auth'; }, 1500);
+                return;
+            }
+            if (cart.length === 0) {
+                showToast('Your cart is empty. Add items first!');
+                return;
+            }
+            saveCart();
+            window.location.href = '/checkout';
+        }
+        
+
+        // Filter Category
+        function filterCategory(button, category) {
+            document.querySelectorAll('.category-pill').forEach(pill => pill.classList.remove('active'));
+            button.classList.add('active');
+            
+            const dishes = document.querySelectorAll('.dish-card');
+            dishes.forEach(dish => {
+                if (category === 'all' || dish.dataset.category === category) {
+                    dish.style.display = 'block';
+                    gsap.fromTo(dish, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2 });
+                } else {
+                    dish.style.display = 'none';
+                }
+            });
+        }
+
+        // Hero Slider
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        const totalSlides = slides.length;
+
+        function changeSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            document.querySelectorAll('.slider-dot')[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            document.querySelectorAll('.slider-dot')[currentSlide].classList.add('active');
+        }
+
+        function nextSlide() {
+            const next = (currentSlide + 1) % totalSlides;
+            changeSlide(next);
+        }
+
+        setInterval(nextSlide, 3000);
+
+        // Header Scroll Effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.glass-header');
+            if (header) {
+                header.classList.toggle('scrolled', window.scrollY > 50);
+            }
+        });
+
+        // Scroll Reveal Animation (Using lightweight ScrollTrigger config)
+        gsap.registerPlugin(ScrollTrigger);
+        document.querySelectorAll('.reveal-section').forEach(element => {
+            gsap.fromTo(element, 
+                { opacity: 0, y: 30 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: element,
+                        start: 'top 85%',
+                        onEnter: () => {
+                            element.classList.add('revealed');
+                        }
+                    }
+                }
+            );
+        });
+
+        // Search Functionality
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+
+        if (searchInput && searchResults) {
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                if (!query) {
+                    searchResults.innerHTML = '';
+                    return;
+                }
+
+                const matches = menuItems.filter(item =>
+                    item.name.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query)
+                ).slice(0, 6);
+
+                if (matches.length > 0) {
+                    searchResults.innerHTML = matches.map(item => `
+                        <div class="flex items-center gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all cursor-pointer"
+                             onclick="document.getElementById('search-overlay').classList.add('hidden'); showToast('${item.name.replace(/'/g, "\\'")} — LKR ${Number(item.price).toLocaleString()}')">
+                            <div class="flex-1">
+                                <div class="text-white font-semibold">${item.name}</div>
+                                <div class="text-white/40 text-sm">${item.restaurant}</div>
+                                <div class="text-gold font-bold text-sm">LKR ${Number(item.price).toLocaleString()}</div>
+                            </div>
+                            <button onclick="event.stopPropagation(); addToCart(this, '${item.name.replace(/'/g, "\\'")}', ${item.price}); document.getElementById('search-overlay').classList.add('hidden')"
+                                    class="bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-full text-sm font-semibold transition-all">
+                                Add
+                            </button>
+                        </div>
+                    `).join('');
+                } else {
+                    searchResults.innerHTML = '<p class="text-white/40 text-center py-8">No results found</p>';
+                }
+            });
+        }
+
+        if (slides.length > 0) {
+            slides[0].classList.add('active');
+        }
+
+        function handlePendingCartItem() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const addItem = urlParams.get('add');
+            if (addItem) {
+                const matched = menuItems.find(item => item.name === addItem);
+                if (matched) {
+                    // Try to find if there is an active button on the page
+                    const buttons = document.querySelectorAll('button[onclick*="addToCart"]');
+                    let done = false;
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('onclick').includes(addItem)) {
+                            addToCart(btn, addItem, matched.price);
+                            done = true;
+                        }
+                    });
+                    if (!done) {
+                        // Directly add to cart array
+                        const existing = cart.find(i => i.name === addItem);
+                        if (existing) existing.quantity++;
+                        else cart.push({ name: addItem, price: Number(matched.price), quantity: 1 });
+                        updateCartBadge();
+                        renderCartItems();
+                        showToast(`${addItem} added to cart!`);
+                    }
+                }
+                window.history.replaceState({}, document.title, 'index.html');
+            }
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            if (toast && toastMessage) {
+                toastMessage.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+        }
+
+        // Initialize page on load
+        window.addEventListener('load', async () => {
+            // Always hide loading screen after minimum display time
+            const loadingScreen = document.getElementById('loadingScreen');
+            
+            // Initialize auth FIRST so cart/user state is ready before rendering
+            checkAuth();
+            
+            // Then load menu and handle pending items
+            await loadMenuAndRender();
+            handlePendingCartItem();
+            
+            // Hide loading screen after 1.5 seconds regardless of API status
+            setTimeout(() => {
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    loadingScreen.style.transition = 'opacity 0.8s ease';
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hidden');
+                        
+                        // Hero Entrance Animation - fade in text after loading screen is gone
+                        const heroTl = gsap.timeline();
+                        heroTl.to('#heroSubtitle', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' })
+                              .to('#heroTitle', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+                              .to('#heroDesc', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+                              .to('#heroCta', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3');
+                        
+                        // Start stats animation AFTER loading screen is gone
+                        animateStats();
+                    }, 800);
+                }
+            }, 1500);
+        });
+        
+        // Render bestsellers using API data with cover images
+        function renderBestsellers() {
+            const grid = document.getElementById('dishesGrid');
+            if (!grid || !menuItems.length) return;
+
+            const itemsToRender = [...menuItems]
+                .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                .slice(0, 9);
+
+            grid.innerHTML = itemsToRender.map((item, idx) => {
+                const delay = idx * 60;
+                const safeName = (item.name || '').replace(/'/g, "\\'");
+                const imgSrc = item.cover_image || item.image || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&fit=crop';
+
+                const tagHtml = (item.tags || []).map(tag => {
+                    if (tag === 'popular')    return '<span class="tag-badge"><i class="fa-solid fa-fire text-xs"></i> Popular</span>';
+                    if (tag === 'fresh')      return '<span class="tag-badge" style="background:rgba(34,197,94,.2);color:#22c55e;border-color:rgba(34,197,94,.3)"><i class="fa-solid fa-leaf text-xs"></i> Fresh</span>';
+                    if (tag === 'premium')    return '<span class="tag-badge"><i class="fa-solid fa-crown text-xs"></i> Premium</span>';
+                    if (tag === 'family')     return '<span class="tag-badge" style="background:rgba(201,169,110,.2);color:var(--gold);border-color:rgba(201,169,110,.3)"><i class="fa-solid fa-users text-xs"></i> Family</span>';
+                    if (tag === 'vegetarian') return '<span class="tag-badge" style="background:rgba(34,197,94,.2);color:#22c55e;border-color:rgba(34,197,94,.3)"><i class="fa-solid fa-leaf text-xs"></i> Veg</span>';
+                    if (tag === 'spicy')      return '<span class="tag-badge" style="background:rgba(239,68,68,.2);color:#ef4444;border-color:rgba(239,68,68,.3)"><i class="fa-solid fa-pepper-hot text-xs"></i> Spicy</span>';
+                    return `<span class="tag-badge">${tag}</span>`;
+                }).join('');
+
+                return `
+                <div class="dish-card rounded-3xl overflow-hidden" data-category="${item.category || 'other'}" style="animation-delay:${delay}ms">
+                    <div class="relative overflow-hidden">
+                        <img src="${imgSrc}" class="card-image w-full h-64 object-cover" alt="${item.name}"
+                             onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&fit=crop'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+                        <div class="absolute top-4 left-4 flex gap-2 z-10 flex-wrap">${tagHtml}</div>
+                        <div class="absolute top-4 right-4 z-10">
+                            <button onclick="toggleFavorite(this)" class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white hover:text-red-400 transition-all">
+                                <i class="fa-regular fa-heart text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-3 left-4 z-10 flex items-center gap-1 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full">
+                            <i class="fa-solid fa-star text-gold text-xs"></i>
+                            <span class="text-white text-xs font-semibold">${item.rating || '4.5'}</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-display font-bold text-xl text-white mb-1 leading-tight">${item.name}</h4>
+                        <p class="text-white/40 text-xs mb-1">${item.restaurant || ''}</p>
+                        <p class="text-white/25 text-xs mb-5 leading-relaxed">${item.description || ''}</p>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-gold font-bold text-xl">LKR ${Number(item.price || 0).toLocaleString()}</span>
+                            <button onclick="addToCart(this,'${safeName}',${item.price || 0})"
+                                class="flex items-center gap-2 bg-primary hover:bg-primaryDark text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-primary/30 active:scale-95">
+                                <i class="fa-solid fa-plus text-xs"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        
+        // Chatbot Functions - Powered by Vyon Assistant AI Backend
+        function toggleChat() {
+            const chatSidebar = document.getElementById('chat-sidebar');
+            if (chatSidebar) {
+                chatSidebar.classList.toggle('open');
+                if (chatSidebar.classList.contains('open')) {
+                    document.getElementById('chat-input')?.focus();
+                }
+            }
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const messages = document.getElementById('chat-messages');
+            if (!input || !messages) return;
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.innerHTML = '<div style="display: flex; align-items: flex-start; gap: 0.5rem; justify-content: flex-end;"><div style="flex: 1; text-align: right; line-height: 1.6;">' + message + '</div><div class="user-icon"><i class="fa-solid fa-user text-xs"></i></div></div>';
+            messages.appendChild(userMsg);
+            
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+            
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'chat-message bot';
+            typingIndicator.id = 'typing-indicator';
+            typingIndicator.innerHTML = '<div style="display: flex; align-items: center; gap: 0.5rem;"><div class="bot-icon">🤖</div> <span style="opacity:0.6; font-style: italic;">Assistant is typing...</span></div>';
+            messages.appendChild(typingIndicator);
+            messages.scrollTop = messages.scrollHeight;
+            
+            try {
+                // Call the Vyon Assistant AI backend
+                const response = await fetch('/api/assistant/query?message=' + encodeURIComponent(message));
+                const data = await response.json();
+                
+                // Remove typing indicator
+                const typingEl = document.getElementById('typing-indicator');
+                if (typingEl) typingEl.remove();
+                
+                // Add bot response
+                const botMsg = document.createElement('div');
+                botMsg.className = 'chat-message bot';
+                botMsg.innerHTML = '<div style="display: flex; align-items: flex-start; gap: 0.5rem;"><div class="bot-icon">🤖</div><div style="flex: 1; line-height: 1.6;">' + (data.response || "I'm sorry, I couldn't process that. Please try again! 😊") + '</div></div>';
+                messages.appendChild(botMsg);
+                messages.scrollTop = messages.scrollHeight;
+            } catch (error) {
+                // Remove typing indicator
+                const typingEl = document.getElementById('typing-indicator');
+                if (typingEl) typingEl.remove();
+                
+                // Fallback to local response if API fails
+                const botMsg = document.createElement('div');
+                botMsg.className = 'chat-message bot';
+                botMsg.innerHTML = '<div style="display: flex; align-items: flex-start; gap: 0.5rem;"><div class="bot-icon">🤖</div><div style="flex: 1; line-height: 1.6;">' + getLocalFallbackResponse(message) + '</div></div>';
+                messages.appendChild(botMsg);
+                messages.scrollTop = messages.scrollHeight;
+            }
+        }
+        
+        // Local fallback responses (used when API is unavailable)
+        function getLocalFallbackResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // PRICE / COST (check first!)
+            if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('expensive') || lowerMessage.includes('cheap') || lowerMessage.includes('high cost') || lowerMessage.includes('how much')) {
+                return "<strong>💰 Vyon London Pricing Guide</strong><br><br><strong>🟢 Most Affordable:</strong><br>• Classic Caprese Salad — LKR 1,850<br>• Chocolate Lava Cake — LKR 1,450<br>• Bruschetta Trio — LKR 1,650<br><br><strong>🔴 Premium Dishes (Highest Cost):</strong><br>• Seafood Paella — LKR 5,250<br>• Chicken Biryani Sawan — LKR 4,850<br>• Grilled Salmon — LKR 4,500<br><br><strong>📊 Price Ranges:</strong><br>• Salads & Starters: LKR 1,000 — 2,500<br>• Main Dishes: LKR 2,500 — 5,500<br>• Desserts: LKR 1,000 — 1,800<br><br>Want me to show dishes within a specific budget? 💰";
+            }
+            
+            // MENU / FOOD / DISHES
+            if (lowerMessage.includes('menu') || lowerMessage.includes('dish') || lowerMessage.includes('food') || lowerMessage.includes('recommend') || lowerMessage.includes('foods') || lowerMessage.includes('which')) {
+                return "<strong>🍽️ Our Full Menu Selection</strong><br><br>• <strong>Pasta Alla Boscaiola</strong> — LKR 2,950 (⭐ 4.8/5)<br>• <strong>Classic Caprese Salad</strong> — LKR 1,850 (⭐ 5.0/5)<br>• <strong>Chicken Biryani Sawan</strong> — LKR 4,850 (⭐ 4.9/5)<br>• <strong>Seafood Paella</strong> — LKR 5,250 (⭐ 4.8/5)<br>• <strong>Chocolate Lava Cake</strong> — LKR 1,450 (⭐ 4.9/5)<br>• <strong>Wood-Fired Margherita</strong> — LKR 2,450 (⭐ 4.7/5)<br><br>Would you like to know more about any specific dish? 😊";
+            }
+            
+            if (lowerMessage.includes('delivery') || lowerMessage.includes('deliver') || lowerMessage.includes('time') || lowerMessage.includes('arrive')) {
+                return "🚚 <strong>Delivery Information</strong><br><br>⏱️ <strong>Time:</strong> Within 45 minutes<br>💰 <strong>Fee:</strong> LKR 300 (Free for orders over LKR 3,000)<br>📍 <strong>Area:</strong> Colombo 01-15<br><br>Your food arrives hot and fresh! 🏍️";
+            }
+            if (lowerMessage.includes('hour') || lowerMessage.includes('open') || lowerMessage.includes('close') || lowerMessage.includes('time')) {
+                return "🕙 <strong>Operating Hours:</strong> 10:00 AM — 10:00 PM (Daily)<br><br>🎉 Open 7 days a week including holidays!<br>⏰ Last orders at 9:30 PM.";
+            }
+            if (lowerMessage.includes('vegetarian') || lowerMessage.includes('vegan') || lowerMessage.includes('gluten') || lowerMessage.includes('spicy') || lowerMessage.includes('diet')) {
+                return "<strong>🥗 Dietary Options</strong><br><br>• 🌿 <strong>Vegetarian:</strong> Caprese Salad, Margherita Pizza, Tiramisu<br>• 🌾 <strong>Gluten-Free:</strong> Grilled Salmon, Coconut Rice Curry<br>• 🌶️ <strong>Spicy:</strong> Chicken Biryani, Fish Ambul Thiyal<br><br>Ask about any preference and I'll help!";
+            }
+            if (lowerMessage.includes('order') || lowerMessage.includes('status') || lowerMessage.includes('track')) {
+                return "<strong>📦 Order Assistance</strong><br><br>1️⃣ Visit <a href='/track' style='color:#c9a96e'>Order Tracking</a><br>2️⃣ Check <a href='/myorder' style='color:#c9a96e'>Order History</a><br>3️⃣ Call 📞 (+94) 777 864 864";
+            }
+            if (lowerMessage.includes('contact') || lowerMessage.includes('help') || lowerMessage.includes('support') || lowerMessage.includes('phone')) {
+                return "<strong>📞 Contact Us</strong><br><br>📞 (+94) 777 864 864<br>✉️ orders@vyonlondon.com<br>💬 WhatsApp available!<br><br>We're here to help! 😊";
+            }
+            if (lowerMessage.includes('hi') || lowerMessage.includes('hello') || lowerMessage.includes('hey')) {
+                return "Hello! 👋 Welcome to Vyon London! I can help you with our menu, prices, delivery, and more. What would you like to know? 😊";
+            }
+            if (lowerMessage.includes('thank')) {
+                return "You're welcome! 😊 Enjoy your Vyon London experience!";
+            }
+            return "I'm here to help! 😊 Ask me about:<br>• 🍽️ <strong>Menu</strong> — \"What dishes do you have?\"<br>• 💰 <strong>Prices</strong> — \"How much is biryani?\"<br>• 🚚 <strong>Delivery</strong> — \"Delivery time?\"<br>• 🕙 <strong>Hours</strong> — \"Are you open now?\"";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+python_model/__pycache__/
+*.pyc
+sample-locked.zip
+model.nlp
+.DS_Store
+Thumbs.db

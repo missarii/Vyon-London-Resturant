@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Menu | Vyon London - Premium Food Delivery</title>
+    <meta name="description" content="Explore our complete menu of 50+ signature dishes from Alhambra and Gardenia restaurants. Filter by category, read reviews, and order online.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <script>
+        // Early auth check to prevent flash of cart elements
+        (function() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                document.addEventListener('DOMContentLoaded', function() {
+                    const cartBtn = document.getElementById('cartButton');
+                    if (cartBtn) cartBtn.style.display = 'none';
+                });
+            }
+        })();
+        
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239',
+                        primaryDark: '#7c0a2e',
+                        primaryLight: '#be185d',
+                        gold: '#c9a96e',
+                        goldDark: '#a88a4f',
+                        dark: '#0f0f0f',
+                        darkElevated: '#1a1a1a',
+                        darkSurface: '#242424',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        elegant: ['Cormorant Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #9f1239;
+            --gold: #c9a96e;
+            --dark: #0f0f0f;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #f5f5f5;
+            overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f0f; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        /* Glass Header */
+        .glass-header {
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.5s ease;
+        }
+        .glass-header.scrolled {
+            background: rgba(15, 15, 15, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Nav Links */
+        .nav-link {
+            position: relative; padding: 0.5rem 0;
+            font-weight: 500; font-size: 0.875rem;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: rgba(255,255,255,0.7); transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: 0; left: 50%;
+            width: 0; height: 2px; background: var(--gold);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+        .nav-link:hover { color: #fff; }
+        .nav-link:hover::after { width: 100%; }
+        
+        /* Buttons */
+        .btn-primary {
+            position: relative; overflow: hidden;
+            background: var(--gold); color: #0f0f0f;
+            font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(201, 169, 110, 0.3);
+        }
+        
+        .btn-outline {
+            position: relative; border: 1px solid rgba(255,255,255,0.3);
+            color: #fff; font-weight: 500; letter-spacing: 0.05em;
+            transition: all 0.4s ease; overflow: hidden;
+        }
+        .btn-outline::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255,255,255,0.1);
+            transform: translateX(-100%); transition: transform 0.4s ease;
+        }
+        .btn-outline:hover::before { transform: translateX(0); }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+        
+        /* Dish Cards */
+        .dish-card {
+            position: relative; overflow: hidden;
+            background: #1a1a1a; border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dish-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.8) 100%);
+            z-index: 1; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .dish-card:hover::before { opacity: 1; }
+        .dish-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201, 169, 110, 0.3);
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.5), 0 0 30px rgba(201, 169, 110, 0.1);
+        }
+        .dish-card .card-image { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dish-card:hover .card-image { transform: scale(1.1); }
+        .dish-card .card-content { position: relative; z-index: 2; }
+        .dish-card .add-btn {
+            opacity: 1; transform: none;
+        }
+        
+        /* Category Pills */
+        .category-pill {
+            position: relative; padding: 0.75rem 1.5rem;
+            border-radius: 9999px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.6);
+            font-weight: 500; font-size: 0.875rem;
+            transition: all 0.4s ease; cursor: pointer; overflow: hidden;
+        }
+        .category-pill::before {
+            content: ''; position: absolute; inset: 0; border-radius: 9999px;
+            background: linear-gradient(135deg, var(--primary), var(--primaryLight));
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .category-pill:hover, .category-pill.active {
+            color: #fff; border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(159, 18, 57, 0.3);
+        }
+        .category-pill:hover::before, .category-pill.active::before { opacity: 1; }
+        .category-pill span { position: relative; z-index: 1; }
+        
+        /* Filter Sidebar */
+        .filter-sidebar {
+            background: #1a1a1a;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .filter-section {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 1.5rem 0;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .filter-option:hover {
+            color: var(--gold);
+        }
+        
+        .filter-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .filter-option.active .filter-checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .filter-option.active .filter-checkbox::after {
+            content: '✓';
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* Price Range Slider */
+        .price-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+        }
+        
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(201, 169, 110, 0.5);
+        }
+        
+        .price-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(201, 169, 110, 0.5);
+        }
+        
+        /* Rating Stars */
+        .star-rating {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .star-rating i {
+            color: var(--gold);
+            font-size: 0.875rem;
+        }
+        
+        .star-rating i.empty {
+            color: rgba(255,255,255,0.2);
+        }
+        
+        /* Tag Badge */
+        .tag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(159, 18, 57, 0.2);
+            color: var(--primaryLight);
+            border: 1px solid rgba(159, 18, 57, 0.3);
+        }
+        
+        /* Price Tag */
+        .price-tag {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        
+        /* Cart Badge */
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: var(--gold);
+            color: #0f0f0f;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounce-in 0.5s ease;
+        }
+        
+        @keyframes bounce-in {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1a1a;
+            border: 1px solid rgba(201, 169, 110, 0.3);
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .toast-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f0f0f;
+        }
+        
+        /* Mobile Filter */
+        .mobile-filter-btn {
+            display: none;
+        }
+        
+        @media (max-width: 1024px) {
+            .mobile-filter-btn {
+                display: flex;
+            }
+            .filter-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 300px;
+                z-index: 100;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                overflow-y: auto;
+            }
+            .filter-sidebar.open {
+                transform: translateX(0);
+            }
+            .filter-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.7);
+                z-index: 99;
+                display: none;
+            }
+            .filter-overlay.open {
+                display: block;
+            }
+        }
+        
+        /* Search Input */
+        .search-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border-radius: 9999px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: var(--gold);
+            background: rgba(255,255,255,0.08);
+        }
+        .search-input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* Sort Dropdown */
+        .sort-dropdown {
+            background: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 0.5rem 1.5rem 0.5rem 1rem;
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .sort-dropdown:focus {
+            border-color: var(--gold);
+        }
+
+        /* Chat Sidebar CSS Correction */
+        .chat-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            max-width: 24rem; /* 96 in Tailwind spacing */
+            background-color: #18181b; /* zinc-900 */
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-sidebar.open {
+            transform: translateX(0);
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chat-message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        .chat-message.user {
+            align-self: flex-end;
+            background: var(--gold);
+            color: #0f0f0f;
+            border-bottom-right-radius: 0.25rem;
+        }
+        .chat-message.bot {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-bottom-left-radius: 0.25rem;
+        }
+        .chat-message.bot .bot-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primaryLight));
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            gap: 0.5rem;
+        }
+        .chat-input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 9999px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .chat-input:focus {
+            border-color: var(--gold);
+            background: rgba(255,255,255,0.08);
+        }
+        .chat-input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #0f0f0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.3);
+        }
+        .chat-sidebar-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-close-btn {
+            color: rgba(255,255,255,0.6);
+            transition: color 0.3s ease;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .chat-close-btn:hover {
+            color: #fff;
+        }
+
+        /* Loading Animation */
+        .dish-card {
+            opacity: 0;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Review Sidebar */
+        .star-input {
+            font-size: 1.75rem;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.15);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .star-input:hover,
+        .star-input.active {
+            color: var(--gold);
+            transform: scale(1.2);
+            text-shadow: 0 0 15px rgba(201, 169, 110, 0.6);
+        }
+        
+        /* Review Item in Sidebar */
+        .review-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .review-item:hover {
+            border-color: rgba(201, 169, 110, 0.25);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .review-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .review-item-author {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+        }
+        
+        .review-item-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primaryLight));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.875rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .review-item-name {
+            font-weight: 600;
+            color: #fff;
+            font-size: 0.9375rem;
+            letter-spacing: 0.02em;
+        }
+        
+        .review-item-date {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.75rem;
+            margin-top: 0.125rem;
+        }
+        
+        .review-item-rating {
+            display: flex;
+            gap: 0.2rem;
+        }
+        
+        .review-item-rating i {
+            color: var(--gold);
+            font-size: 0.8125rem;
+        }
+        
+        .review-item-text {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            margin-top: 0.75rem;
+            font-weight: 400;
+        }
+        
+        /* Form controls inside review sidebar */
+        #review-sidebar input, 
+        #review-sidebar textarea {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 0.875rem !important;
+            color: #fff !important;
+            padding: 0.875rem 1.25rem !important;
+            outline: none !important;
+            transition: all 0.3s ease !important;
+        }
+        #review-sidebar input:focus, 
+        #review-sidebar textarea:focus {
+            border-color: var(--gold) !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+            box-shadow: 0 0 15px rgba(201, 169, 110, 0.1) !important;
+        }
+        
+        /* Minimized Review Bar */
+        #minimized-review-bar.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        /* Dish Card Click Indicator */
+        .dish-card {
+            cursor: pointer;
+        }
+        
+        .dish-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(201, 169, 110, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        .dish-card:hover::after {
+            opacity: 1;
+        }
+        
+        /* Review Badge on Card */
+        .review-badge {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 500;
+            z-index: 5;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .review-badge i {
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass-header fixed top-0 left-0 right-0 z-50" id="header">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg group-hover:scale-110 transition-transform duration-300">
+                        V
+                    </div>
+                    <div class="hidden sm:block">
+                        <div class="font-display font-bold text-lg text-white leading-tight">Vyon</div>
+                        <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-8" id="desktopNav">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="fullmenu.html" class="nav-link">Full Menu</a>
+                    <a href="index.html#about" class="nav-link">About</a>
+                    <a href="index.html#process" class="nav-link">How It Works</a>
+                    <a href="index.html#contact" class="nav-link">Contact</a>
+                </nav>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-4">
+                    <button class="p-3 hover:bg-white/5 rounded-full transition-all duration-300 group" onclick="toggleSearch()">
+                        <i class="fa-solid fa-magnifying-glass text-lg text-white/70 group-hover:text-gold transition-colors"></i>
+                    </button>
+                    
+                    <div class="relative hidden sm:flex" id="authContainer">
+                        <a href="authpage.html" class="flex items-center gap-2 px-5 py-2.5 border border-white/10 rounded-full hover:border-gold/50 transition-all duration-300 group" id="authLink">
+                            <i class="fa-regular fa-user text-white/70 group-hover:text-gold transition-colors"></i>
+                            <span class="text-sm font-medium text-white/70 group-hover:text-gold transition-colors">Login</span>
+                        </a>
+                        
+                        <!-- User Dropdown Menu -->
+                        <div id="userDropdown" class="absolute top-full right-0 mt-2 w-48 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl hidden z-50">
+                            <div class="p-2">
+                                <a href="profile.html" class="flex items-center gap-3 px-4 py-3 text-white/80 hover:text-gold hover:bg-white/5 rounded-lg transition-all">
+                                    <i class="fa-solid fa-user-circle text-gold"></i>
+                                    <span>Profile</span>
+                                </a>
+                                <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-white/80 hover:text-red-400 hover:bg-white/5 rounded-lg transition-all">
+                                    <i class="fa-solid fa-right-from-bracket text-red-400"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="handleCartClick()" class="relative bg-primary hover:bg-primaryDark text-white px-5 py-2.5 rounded-full flex items-center gap-2 font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-primary/30" id="cartButton" style="display: none;">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="hidden sm:inline text-sm">Cart</span>
+                        <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
+                    </button>
+                    
+                    <!-- Mobile Filter Button -->
+                    <button class="mobile-filter-btn lg:hidden p-3 bg-primary hover:bg-primaryDark text-white rounded-full transition-all" onclick="toggleMobileFilter()">
+                        <i class="fa-solid fa-filter"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Filter Overlay -->
+    <div class="filter-overlay" id="filterOverlay" onclick="toggleMobileFilter()"></div>
+
+    <!-- Main Content -->
+    <div class="flex pt-20">
+        <!-- Filter Sidebar -->
+        <aside class="filter-sidebar w-80 flex-shrink-0" id="filterSidebar">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6 lg:hidden">
+                    <h3 class="font-display text-xl font-bold text-white">Filters</h3>
+                    <button onclick="toggleMobileFilter()" class="text-white/60 hover:text-white">
+                        <i class="fa-solid fa-xmark text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Search -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fa-solid fa-search text-gold"></i>
+                        Search Dishes
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/40"></i>
+                        <input type="text" id="menuSearch" class="search-input" placeholder="Search by name..." oninput="filterMenu()">
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fa-solid fa-utensils text-gold"></i>
+                        Categories
+                    </div>
+                    <div class="space-y-2">
+                        <div class="filter-option active" data-category="all" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">All Dishes</span>
+                        </div>
+                        <div class="filter-option" data-category="italian" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Italian</span>
+                        </div>
+                        <div class="filter-option" data-category="srilankan" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Sri Lankan</span>
+                        </div>
+                        <div class="filter-option" data-category="salads" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Salads</span>
+                        </div>
+                        <div class="filter-option" data-category="desserts" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Desserts</span>
+                        </div>
+                        <div class="filter-option" data-category="seafood" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Seafood</span>
+                        </div>
+                        <div class="filter-option" data-category="vegetarian" onclick="toggleCategory(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Range -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fa-solid fa-dollar-sign text-gold"></i>
+                        Price Range
+                    </div>
+                    <div class="space-y-4">
+                        <input type="range" min="0" max="7000" value="7000" class="price-slider" id="priceRange" oninput="updatePriceFilter()">
+                        <div class="flex justify-between text-sm text-white/60">
+                            <span>LKR 0</span>
+                            <span id="priceValue">LKR 7,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rating Filter -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fa-solid fa-star text-gold"></i>
+                        Minimum Rating
+                    </div>
+                    <div class="space-y-2">
+                        <div class="filter-option" data-rating="4" onclick="toggleRating(this)">
+                            <div class="filter-checkbox"></div>
+                            <div class="star-rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star empty"></i>
+                            </div>
+                            <span class="text-white/60 text-sm">& Up</span>
+                        </div>
+                        <div class="filter-option" data-rating="3" onclick="toggleRating(this)">
+                            <div class="filter-checkbox"></div>
+                            <div class="star-rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star empty"></i>
+                                <i class="fa-solid fa-star empty"></i>
+                            </div>
+                            <span class="text-white/60 text-sm">& Up</span>
+                        </div>
+                        <div class="filter-option" data-rating="0" onclick="toggleRating(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">All Ratings</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dietary Preferences -->
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fa-solid fa-leaf text-gold"></i>
+                        Dietary Preferences
+                    </div>
+                    <div class="space-y-2">
+                        <div class="filter-option" data-dietary="vegetarian" onclick="toggleDietary(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Vegetarian</span>
+                        </div>
+                        <div class="filter-option" data-dietary="spicy" onclick="toggleDietary(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Spicy</span>
+                        </div>
+                        <div class="filter-option" data-dietary="gluten-free" onclick="toggleDietary(this)">
+                            <div class="filter-checkbox"></div>
+                            <span class="text-white/80">Gluten Free</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clear Filters -->
+                <button onclick="clearAllFilters()" class="w-full mt-4 py-3 border border-white/10 rounded-full text-white/60 hover:text-white hover:border-gold transition-all text-sm">
+                    <i class="fa-solid fa-rotate-left mr-2"></i>
+                    Clear All Filters
+                </button>
+            </div>
+        </aside>
+
+        <!-- Menu Content -->
+        <main class="flex-1 p-6 lg:p-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">Our Full Menu</h1>
+                <p class="text-white/60 text-lg mb-6">Explore 50+ signature dishes crafted by our master chefs</p>
+                
+                <!-- Sort and View Options -->
+                <div class="flex flex-wrap gap-4 items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-white/60 text-sm">Sort by:</span>
+                        <select class="sort-dropdown" id="sortSelect" onchange="sortMenu()">
+                            <option value="popular">Most Popular</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="name">Name: A to Z</option>
+                        </select>
+                    </div>
+                    <div class="text-white/60 text-sm">
+                        <span id="resultsCount">0</span> dishes found
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills (Mobile) -->
+            <div class="flex flex-wrap gap-3 mb-8 lg:hidden">
+                <button class="category-pill active" onclick="filterCategory(this, 'all')"><span>All</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'italian')"><span>Italian</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'srilankan')"><span>Sri Lankan</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'salads')"><span>Salads</span></button>
+                <button class="category-pill" onclick="filterCategory(this, 'desserts')"><span>Desserts</span></button>
+            </div>
+
+            <!-- Dishes Grid -->
+            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6" id="dishesGrid">
+                <!-- Dishes will be loaded dynamically by fullmenu.js -->
+            </div>
+
+            <!-- No Results -->
+            <div id="noResults" class="hidden text-center py-20">
+                <i class="fa-solid fa-utensils text-6xl text-white/20 mb-4"></i>
+                <h3 class="font-display text-2xl text-white mb-2">No dishes found</h3>
+                <p class="text-white/60">Try adjusting your filters or search criteria</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i class="fa-solid fa-check"></i></div>
+        <span id="toastMessage">Item added to cart</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-zinc-950 text-zinc-400 border-t border-white/5 mt-24">
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <div class="lg:col-span-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-display font-bold text-lg">V</div>
+                        <div>
+                            <div class="font-display font-bold text-lg text-white leading-tight">Vyon</div>
+                            <div class="text-xs text-gold tracking-widest uppercase">London</div>
+                        </div>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-6">123 Oxford Street, London, W1D 2JD</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-white mb-6 font-semibold text-sm tracking-widest uppercase">Quick Links</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="index.html" class="footer-link">Home</a></li>
+                        <li><a href="fullmenu.html" class="footer-link">Full Menu</a></li>
+                        <li><a href="index.html#about" class="footer-link">About Us</a></li>
+                        <li><a href="#" class="footer-link">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white mb-6 font-semibold text-sm tracking-widest uppercase">Contact</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-phone text-gold text-xs"></i> (+94) 777 864 864</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-envelope text-gold text-xs"></i> orders@vyonlondon.com</li>
+                        <li class="flex items-center gap-3"><i class="fa-solid fa-clock text-gold text-xs"></i> 10:00 AM - 10:00 PM</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white mb-6 font-semibold text-sm tracking-widest uppercase">Payment</h4>
+                    <div class="flex gap-4 mb-6">
+                        <div class="w-12 h-8 bg-white/10 rounded flex items-center justify-center text-xs text-white/60">VISA</div>
+                        <div class="w-12 h-8 bg-white/10 rounded flex items-center justify-center text-xs text-white/60">MC</div>
+                        <div class="w-12 h-8 bg-white/10 rounded flex items-center justify-center text-xs text-white/60">AMEX</div>
+                    </div>
+                    <p class="text-xs text-white/30">Secure payment processing. Your data is protected with 256-bit encryption.</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-sm text-white/30">© 2026 Vyon London. All rights reserved.</div>
+                <div class="flex gap-6 text-sm">
+                    <a href="#" class="footer-link text-xs">Privacy Policy</a>
+                    <a href="#" class="footer-link text-xs">Terms of Service</a>
+                    <a href="#" class="footer-link text-xs">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Review Sidebar -->
+    <div id="review-sidebar" class="fixed inset-y-0 right-0 w-full md:w-[480px] bg-zinc-900 transform translate-x-full transition-transform duration-500 z-50 shadow-2xl">
+        <div class="h-full flex flex-col">
+            <!-- Header with minimize button -->
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                <div>
+                    <h3 class="font-display text-2xl font-bold text-white">Reviews</h3>
+                    <p class="text-white/60 text-sm mt-1" id="review-dish-name">Dish Name</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleReviewSidebar()" class="text-white/60 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg">
+                        <i class="fa-solid fa-minus text-xl"></i>
+                    </button>
+                    <button onclick="closeReviewSidebar()" class="text-white/60 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg">
+                        <i class="fa-solid fa-xmark text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Reviews List -->
+            <div id="reviews-list" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Reviews will be loaded dynamically -->
+            </div>
+            
+            <!-- Add Review Section -->
+            <div class="p-6 border-t border-white/10 bg-zinc-900/95 backdrop-blur-sm">
+                <div class="mb-4">
+                    <label class="block text-white/80 text-sm mb-2">Your Rating</label>
+                    <div class="flex gap-2" id="review-star-input">
+                        <i class="fa-solid fa-star star-input text-2xl" data-rating="1" onclick="setReviewRating(1)" onmouseover="hoverStars(1)" onmouseout="resetStars()"></i>
+                        <i class="fa-solid fa-star star-input text-2xl" data-rating="2" onclick="setReviewRating(2)" onmouseover="hoverStars(2)" onmouseout="resetStars()"></i>
+                        <i class="fa-solid fa-star star-input text-2xl" data-rating="3" onclick="setReviewRating(3)" onmouseover="hoverStars(3)" onmouseout="resetStars()"></i>
+                        <i class="fa-solid fa-star star-input text-2xl" data-rating="4" onclick="setReviewRating(4)" onmouseover="hoverStars(4)" onmouseout="resetStars()"></i>
+                        <i class="fa-solid fa-star star-input text-2xl" data-rating="5" onclick="setReviewRating(5)" onmouseover="hoverStars(5)" onmouseout="resetStars()"></i>
+                    </div>
+                    <input type="hidden" id="review-rating-value" value="0">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-white/80 text-sm mb-2">Your Name</label>
+                    <input type="text" id="review-user-name" class="search-input text-sm" placeholder="Enter your name" style="padding-left: 1rem;">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-white/80 text-sm mb-2">Your Review</label>
+                    <textarea id="review-text" class="text-sm" placeholder="Share your experience..." style="min-height: 80px;"></textarea>
+                </div>
+                
+                <button onclick="submitDishReview()" class="w-full btn-primary py-3 rounded-xl font-semibold text-sm">
+                    <i class="fa-solid fa-paper-plane mr-2"></i>Submit Review
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Minimized Review Bar -->
+    <div id="minimized-review-bar" class="fixed bottom-6 right-6 bg-zinc-900 border border-white/10 rounded-full shadow-2xl transform translate-y-20 opacity-0 transition-all duration-500 z-40 hidden">
+        <button onclick="restoreReviewSidebar()" class="flex items-center gap-3 px-6 py-3 hover:bg-white/5 rounded-full transition-all">
+            <i class="fa-solid fa-star text-gold"></i>
+            <span class="text-white font-semibold text-sm" id="minimized-dish-name">Reviews</span>
+            <span class="bg-primary text-white text-xs px-2 py-1 rounded-full" id="review-count-badge">0</span>
+        </button>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-zinc-900 transform translate-x-full transition-transform duration-500 z-50 shadow-2xl">
+        <div class="h-full flex flex-col">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                <h3 class="font-display text-2xl font-bold text-white">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-white/60 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+                <div class="text-center text-white/40 py-12">
+                    <i class="fa-solid fa-shopping-cart text-4xl mb-4"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="p-6 border-b border-white/10">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-white/60">Subtotal</span>
+                    <span id="cart-total" class="text-white font-bold text-xl">LKR 0</span>
+                </div>
+                <button onclick="proceedToCheckout()" class="w-full btn-primary py-4 rounded-xl font-semibold">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div id="search-overlay" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 hidden">
+        <div class="max-w-3xl mx-auto px-6 py-20">
+            <div class="flex items-center gap-4 mb-8">
+                <i class="fa-solid fa-search text-white/40 text-2xl"></i>
+                <input type="text" id="search-input" placeholder="Search for dishes..." class="flex-1 bg-transparent text-white text-2xl outline-none placeholder-white/30">
+                <button onclick="toggleSearch()" class="text-white/60 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+            <div id="search-results" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- AI Chat Sidebar -->
+    <div id="ai-chat-sidebar" class="chat-sidebar" style="z-index: 60;">
+        <div class="chat-sidebar-header">
+            <div>
+                <h3 class="font-display text-xl font-bold text-white">Vyon Assistant</h3>
+                <p class="text-xs text-gold">AI Concierge & Dining Assistant</p>
+            </div>
+            <button onclick="toggleChat()" class="chat-close-btn">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="chat-message bot">
+                <span class="bot-icon"></span>
+                Hello! I am your Vyon Concierge. I can tell you about our menu, recommend popular dishes, share our hours of operation, or help you with your order. How can I help you today?
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-user-input" class="chat-input" placeholder="Ask about foods, prices, hours..." onkeydown="if(event.key === 'Enter') sendChatMessage()">
+            <button onclick="sendChatMessage()" class="chat-send-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chatbot FAB -->
+    <button onclick="toggleChat()" class="chatbot-fab">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <script>
+        function toggleChat() {
+            const sidebar = document.getElementById('ai-chat-sidebar');
+            if (sidebar) sidebar.classList.toggle('open');
+        }
+
+        // AI Assistant - Powered by Vyon Assistant Backend
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-user-input');
+            const messages = document.getElementById('chat-messages');
+            if (!input || !messages || !input.value.trim()) return;
+
+            const text = input.value.trim();
+            input.value = '';
+
+            // Render User Message
+            messages.innerHTML += `<div class="chat-message user">${text}</div>`;
+            messages.scrollTop = messages.scrollHeight;
+
+            // Show typing indicator
+            const typingId = 'typing-' + Date.now();
+            messages.innerHTML += `<div class="chat-message bot" id="${typingId}"><span class="bot-icon"></span> <span style="opacity:0.6">Thinking...</span></div>`;
+            messages.scrollTop = messages.scrollHeight;
+
+            try {
+                // Call the Vyon Assistant AI backend for accurate responses
+                const response = await fetch('/api/assistant/query?message=' + encodeURIComponent(text));
+                const data = await response.json();
+                
+                // Remove typing indicator
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                
+                // Add bot response
+                messages.innerHTML += `<div class="chat-message bot"><span class="bot-icon"></span> ${data.response || "I'm sorry, I couldn't process that. Please try again! 😊"}</div>`;
+                messages.scrollTop = messages.scrollHeight;
+            } catch (error) {
+                // Remove typing indicator
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                
+                // Fallback response if API fails
+                let fallbackReply = "I'm not sure about that. Try asking about our menu, prices, restaurant hours, or our contact information!";
+                const query = text.toLowerCase();
+                const localResponses = [
+                    { keywords: ['menu', 'food', 'dishes', 'eat', 'serve'], response: "We serve signature Sri Lankan dishes (like Chicken Biryani Sawan, Fish Ambul Thiyal, Prawn Curry) and premium International/Italian dishes (like Pasta Alla Boscaiola, Wood-Fired Margherita, Seafood Paella). Check out the categories in our Full Menu!" },
+                    { keywords: ['price', 'cost', 'expensive', 'lkr'], response: "Our pricing varies by category. Starters/Salads start around LKR 1,850, Main Pasta dishes are around LKR 2,950, and family-sized platters like Chicken Biryani Sawan are LKR 4,850." },
+                    { keywords: ['hours', 'open', 'time', 'close'], response: "Vyon London is open daily from 10:00 AM to 10:00 PM." },
+                    { keywords: ['contact', 'phone', 'call', 'number', 'email'], response: "You can reach us at (+94) 777 864 864 or email orders@vyonlondon.com." },
+                    { keywords: ['vegetarian', 'veg', 'leaf'], response: "We have several vegetarian options, including the Classic Caprese Salad, Wood-Fired Margherita Pizza, and Bruschetta Trio." }
+                ];
+                for (const item of localResponses) {
+                    if (item.keywords.some(k => query.includes(k))) {
+                        fallbackReply = item.response;
+                        break;
+                    }
+                }
+                messages.innerHTML += `<div class="chat-message bot"><span class="bot-icon"></span>${fallbackReply}</div>`;
+                messages.scrollTop = messages.scrollHeight;
+            }
+        }
+    </script>
+    <script src="dishes_data.js"></script>
+    <script src="/subservers/fullmenu.js"></script>
+</body>
+</html>

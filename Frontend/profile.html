@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | My Profile</title>
+    <meta name="description" content="Manage your Vyon London profile">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9f1239',
+                        primaryDark: '#7c0a2e',
+                        primaryLight: '#be185d',
+                        gold: '#c9a96e',
+                        goldDark: '#a88a4f',
+                        dark: '#0f0f0f',
+                        darkElevated: '#1a1a1a',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        elegant: ['Cormorant Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #9f1239;
+            --gold: #c9a96e;
+            --dark: #0f0f0f;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; opacity: 0.02;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        
+        .glass-card {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .profile-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: all 0.4s ease;
+        }
+        
+        .profile-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.2);
+        }
+        
+        .profile-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+        
+        .btn-primary {
+            background: var(--gold);
+            color: #0f0f0f;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(201, 169, 110, 0.4);
+        }
+        
+        .btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-weight: 500;
+            transition: all 0.4s ease;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--gold), #fff, var(--gold));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gold-divider {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            border-radius: 2px;
+        }
+        
+        .profile-pic-upload {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid rgba(201, 169, 110, 0.3);
+            transition: all 0.4s ease;
+        }
+        
+        .profile-pic-upload:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+        
+        .profile-pic-upload img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .upload-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .profile-pic-upload:hover .upload-overlay {
+            opacity: 1;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .toast-icon.success { background: var(--gold); color: #0f0f0f; }
+        .toast-icon.error { background: #ef4444; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    
+    <!-- Back to Home -->
+    <a href="index.html" class="fixed top-6 left-6 z-50 flex items-center gap-2 text-white/60 hover:text-gold transition-colors group">
+        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+        <span>Back to Home</span>
+    </a>
+    
+    <!-- Main Container -->
+    <div class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="glass-card rounded-3xl p-8 md:p-12 max-w-2xl w-full">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-2">My Profile</h1>
+                <div class="gold-divider mx-auto mb-4"></div>
+                <p class="text-white/50">Manage your account details and preferences</p>
+            </div>
+            
+            <!-- Profile Picture Section -->
+            <div class="flex flex-col items-center mb-8">
+                <div class="profile-pic-upload" id="profilePicUpload">
+                    <img src="https://ui-avatars.com/api/?background=9f1239&color=fff&name=User" alt="Profile Picture" id="profilePicPreview">
+                    <div class="upload-overlay">
+                        <i class="fa-solid fa-camera text-white text-2xl"></i>
+                    </div>
+                </div>
+                <input type="file" id="profilePicInput" accept="image/*" class="hidden" onchange="handleProfilePicChange(event)">
+                <button class="mt-4 text-gold text-sm hover:underline" onclick="document.getElementById('profilePicInput').click()">
+                    Change Profile Picture
+                </button>
+            </div>
+            
+            <!-- Profile Form -->
+            <form id="profileForm" class="space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2 font-medium">Full Name</label>
+                        <input type="text" name="name" id="profileName" class="profile-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="John Doe" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2 font-medium">Email Address</label>
+                        <input type="email" name="email" id="profileEmail" class="profile-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="you@example.com" required readonly>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Phone Number</label>
+                    <input type="tel" name="phone" id="profilePhone" class="profile-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="+94 77 123 4567">
+                </div>
+                
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Default Address</label>
+                    <textarea name="address" id="profileAddress" rows="3" class="profile-input w-full px-5 py-3.5 rounded-xl text-sm resize-none" placeholder="Enter your default delivery address"></textarea>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2 font-medium">Nationality</label>
+                        <input type="text" name="nationality" id="profileNationality" class="profile-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="Sri Lankan">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2 font-medium">National ID</label>
+                        <input type="text" name="nationalId" id="profileNationalId" class="profile-input w-full px-5 py-3.5 rounded-xl text-sm" placeholder="123456789V">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-white/60 text-sm mb-2 font-medium">Gender</label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="gender" value="male" class="w-4 h-4 text-gold bg-transparent border-white/30 focus:ring-gold">
+                            <span class="text-white/80">Male</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="gender" value="female" class="w-4 h-4 text-gold bg-transparent border-white/30 focus:ring-gold">
+                            <span class="text-white/80">Female</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="gender" value="other" class="w-4 h-4 text-gold bg-transparent border-white/30 focus:ring-gold">
+                            <span class="text-white/80">Other</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" class="btn-primary flex-1 py-4 rounded-xl text-sm">
+                        Save Changes
+                    </button>
+                    <button type="button" onclick="logout()" class="btn-outline px-6 py-4 rounded-xl text-sm">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i>Logout
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <div id="toastIcon" class="toast-icon success">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <span id="toastMessage">Message here</span>
+    </div>
+    
+    <script>
+        let currentUser = null;
+        
+        // Check authentication on load
+        window.addEventListener('load', () => {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                window.location.href = 'authpage.html';
+                return;
+            }
+            currentUser = JSON.parse(user);
+            loadProfile();
+        });
+        
+        // Load user profile
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/auth/profile/' + currentUser.id);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const user = data.user;
+                    document.getElementById('profileName').value = user.name || '';
+                    document.getElementById('profileEmail').value = user.email || '';
+                    document.getElementById('profilePhone').value = user.phone || '';
+                    document.getElementById('profileAddress').value = user.address || '';
+                    document.getElementById('profileNationality').value = user.nationality || '';
+                    document.getElementById('profileNationalId').value = user.nationalId || '';
+                    
+                    if (user.gender) {
+                        const genderRadio = document.querySelector(`input[name="gender"][value="${user.gender}"]`);
+                        if (genderRadio) genderRadio.checked = true;
+                    }
+                    
+                    if (user.profilePic) {
+                        document.getElementById('profilePicPreview').src = user.profilePic;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+                showToast('Failed to load profile', true);
+            }
+        }
+        
+        // Handle profile picture change
+        function handleProfilePicChange(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('profilePicPreview').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Handle form submit
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('profileName').value,
+                phone: document.getElementById('profilePhone').value,
+                address: document.getElementById('profileAddress').value,
+                nationality: document.getElementById('profileNationality').value,
+                nationalId: document.getElementById('profileNationalId').value,
+                gender: document.querySelector('input[name="gender"]:checked')?.value || '',
+                profilePic: document.getElementById('profilePicPreview').src
+            };
+            
+            try {
+                const response = await fetch('/api/auth/profile/' + currentUser.id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update localStorage user
+                    currentUser = { ...currentUser, ...formData };
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    showToast('Profile updated successfully!');
+                } else {
+                    showToast(data.message || 'Failed to update profile', true);
+                }
+            } catch (error) {
+                showToast('Connection error. Please try again.', true);
+            }
+        });
+        
+        // Logout function
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            
+            localStorage.removeItem('user');
+            localStorage.removeItem('vyonCart');
+            localStorage.removeItem('vyonCartTotal');
+            window.location.href = 'index.html';
+        }
+        
+        // Show toast helper
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toastMessage.textContent = message;
+            
+            if (isError) {
+                toastIcon.className = 'toast-icon error';
+                toastIcon.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
+            } else {
+                toastIcon.className = 'toast-icon success';
+                toastIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+            }
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

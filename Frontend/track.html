@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyon London | Track Your Order</title>
+    <meta name="description" content="Live order tracking - Vyon London">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: { extend: {
+                colors: { primary: '#9f1239', gold: '#c9a96e', dark: '#0f0f0f', darkElevated: '#1a1a1a' },
+                fontFamily: { display: ['Playfair Display','serif'], body: ['Inter','sans-serif'] }
+            }}
+        }
+    </script>
+
+    <style>
+        :root { --primary: #9f1239; --gold: #c9a96e; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #f5f5f5; min-height: 100vh; }
+
+        .bg-gradient-page {
+            background: radial-gradient(ellipse at 20% 50%, rgba(159,18,57,0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 10%, rgba(201,169,110,0.05) 0%, transparent 50%),
+                        #0a0a0a;
+        }
+
+        .glass {
+            background: rgba(26,26,26,0.8);
+            backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .status-step { position: relative; padding-left: 3rem; padding-bottom: 2rem; }
+        .status-step:not(:last-child)::after {
+            content: '';
+            position: absolute; left: 18px; top: 36px;
+            width: 2px; height: calc(100% - 10px);
+            background: rgba(255,255,255,0.1);
+        }
+        .status-step.done:not(:last-child)::after { background: var(--gold); }
+        .status-step-icon {
+            position: absolute; left: 0; top: 0;
+            width: 36px; height: 36px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.3);
+            transition: all 0.5s ease;
+        }
+        .status-step.done .status-step-icon {
+            background: var(--gold); color: #0f0f0f;
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(201,169,110,0.4);
+        }
+        .status-step.active .status-step-icon {
+            background: var(--primary); color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(159,18,57,0.5);
+            animation: pulse-icon 2s infinite;
+        }
+        @keyframes pulse-icon {
+            0%, 100% { box-shadow: 0 0 20px rgba(159,18,57,0.5); }
+            50% { box-shadow: 0 0 35px rgba(159,18,57,0.8); }
+        }
+
+        #delivery-map { height: 340px; border-radius: 1.25rem; overflow: hidden; }
+
+        /* Maximized map overlay */
+        .map-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10,10,10,0.95);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .map-maximized-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+        }
+        #delivery-map-expanded {
+            height: 100%;
+            min-height: 400px;
+            border-radius: 1.25rem;
+            overflow: hidden;
+        }
+        .map-overlay .close-map-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s ease;
+        }
+        .map-overlay .close-map-btn:hover {
+            background: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        @keyframes riderPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201,169,110,0.7); }
+            50% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(201,169,110,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201,169,110,0); }
+        }
+        .rider-arriving {
+            animation: riderPulse 1.5s infinite;
+        }
+
+        .rider-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #be185d);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: #fff;
+            border: 2px solid rgba(255,255,255,0.12);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #a88a4f);
+            color: #0f0f0f; font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,169,110,0.35); }
+
+        .live-dot {
+            width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
+            animation: blink 1.2s infinite;
+        }
+        @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
+
+        .eta-progress {
+            height: 4px; border-radius: 9999px;
+            background: linear-gradient(90deg, var(--gold), var(--primary));
+            transition: width 1s linear;
+        }
+
+        .order-row { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .order-row:last-child { border-bottom: none; }
+
+        .notification-enter {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-20px);
+            transition: all 0.3s ease;
+        }
+        .notification-enter-active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gradient-page">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 glass border-b border-white/5">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-rose-800 flex items-center justify-center text-white font-bold text-lg">V</div>
+            <div>
+                <div class="font-display font-bold text-white text-lg leading-none">Vyon</div>
+                <div class="text-xs text-gold tracking-widest uppercase">London</div>
+            </div>
+        </a>
+        <div class="flex items-center gap-2">
+            <div class="live-dot"></div>
+            <span class="text-xs text-white/50 uppercase tracking-widest">Live Tracking</span>
+        </div>
+    </div>
+</header>
+
+<!-- Main -->
+<main class="max-w-6xl mx-auto px-6 py-10 grid lg:grid-cols-5 gap-8" id="mainContent">
+
+    <!-- Left: Order Details -->
+    <div class="lg:col-span-2 space-y-6">
+
+        <!-- Order ID Card -->
+        <div class="glass rounded-3xl p-6">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <p class="text-white/40 text-xs uppercase tracking-widest mb-1">Order ID</p>
+                    <h1 class="font-display text-3xl font-bold text-white" id="orderIdDisplay">#0</h1>
+                    <p class="text-white/30 text-xs mt-1" id="orderDate">–</p>
+                </div>
+                <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">Loading...</span>
+            </div>
+            <div id="etaSection" class="hidden">
+                <div class="flex justify-between text-xs text-white/40 mb-2">
+                    <span>Estimated Arrival</span>
+                    <span class="text-gold font-semibold" id="etaText">–</span>
+                </div>
+                <div class="bg-white/5 rounded-full h-1 mb-1">
+                    <div class="eta-progress" id="etaBar" style="width: 10%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Status Timeline -->
+        <div class="glass rounded-3xl p-6">
+            <h2 class="font-display text-lg font-semibold text-white mb-6">Order Status</h2>
+            <div id="statusTimeline">
+                <div class="status-step" data-status="pending">
+                    <div class="status-step-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div class="ml-1">
+                        <div class="text-sm font-semibold text-white/80">Order Received</div>
+                        <div class="text-xs text-white/30">Your order has been placed</div>
+                    </div>
+                </div>
+                <div class="status-step" data-status="confirmed">
+                    <div class="status-step-icon"><i class="fa-solid fa-check-circle"></i></div>
+                    <div class="ml-1">
+                        <div class="text-sm font-semibold text-white/80">Confirmed</div>
+                        <div class="text-xs text-white/30">Restaurant confirmed your order</div>
+                    </div>
+                </div>
+                <div class="status-step" data-status="preparing">
+                    <div class="status-step-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                    <div class="ml-1">
+                        <div class="text-sm font-semibold text-white/80">In the Kitchen</div>
+                        <div class="text-xs text-white/30">Chefs are preparing your meal</div>
+                    </div>
+                </div>
+                <div class="status-step" data-status="out_for_delivery">
+                    <div class="status-step-icon"><i class="fa-solid fa-motorcycle"></i></div>
+                    <div class="ml-1">
+                        <div class="text-sm font-semibold text-white/80">Out for Delivery</div>
+                        <div class="text-xs text-white/30">Rider is on the way to you</div>
+                    </div>
+                </div>
+                <div class="status-step" data-status="delivered" style="padding-bottom:0">
+                    <div class="status-step-icon"><i class="fa-solid fa-house-circle-check"></i></div>
+                    <div class="ml-1">
+                        <div class="text-sm font-semibold text-white/80">Delivered</div>
+                        <div class="text-xs text-white/30">Enjoy your meal!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rider Info -->
+        <div class="glass rounded-3xl p-6" id="riderCard" style="display:none">
+            <h2 class="font-display text-lg font-semibold text-white mb-4">Your Delivery Rider</h2>
+            <div class="flex items-center gap-4">
+                <div class="rider-avatar"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="flex-1">
+                    <div class="font-semibold text-white text-lg" id="riderName">–</div>
+                    <div class="text-white/40 text-xs" id="riderVehicle">–</div>
+                </div>
+                <a id="riderCallBtn" href="#" class="w-11 h-11 rounded-full bg-green-600 hover:bg-green-500 flex items-center justify-center text-white transition-all">
+                    <i class="fa-solid fa-phone text-sm"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Order Bill -->
+        <div class="glass rounded-3xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display text-lg font-semibold text-white">Order Bill</h2>
+                <button onclick="downloadPDF()" class="btn-gold flex items-center gap-2 px-4 py-2 rounded-xl text-xs">
+                    <i class="fa-solid fa-file-arrow-down"></i> PDF
+                </button>
+            </div>
+            <div id="orderItemsList" class="space-y-0 mb-4"></div>
+            <div class="border-t border-white/10 pt-4 space-y-2">
+                <div class="flex justify-between text-sm text-white/40">
+                    <span>Delivery Fee</span><span>LKR 300</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold text-white">
+                    <span>Total</span>
+                    <span class="text-gold" id="orderTotal">–</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Map & support -->
+    <div class="lg:col-span-3 space-y-6">
+
+        <!-- Map -->
+        <div class="glass rounded-3xl p-1 overflow-hidden relative" id="mapContainer">
+            <div id="delivery-map"></div>
+            <button id="mapMaximizeBtn" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-white/80 hover:text-white transition-all z-[1000]" title="Maximize Map">
+                <i class="fa-solid fa-expand text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Map info bar -->
+        <div class="glass rounded-3xl p-5 flex items-center gap-4" id="mapInfoBar" style="display:none!important">
+            <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="flex-1">
+                <div class="text-sm font-semibold text-white">Rider approaching your location</div>
+                <div class="text-white/40 text-xs" id="distanceText">Calculating distance…</div>
+            </div>
+            <div class="text-right">
+                <div class="text-gold font-bold text-lg" id="etaMinutes">–</div>
+                <div class="text-white/30 text-xs">min away</div>
+            </div>
+        </div>
+
+        <!-- Order Address -->
+        <div class="glass rounded-3xl p-6">
+            <h2 class="font-display text-lg font-semibold text-white mb-3">Delivery Address</h2>
+            <p class="text-white/60 text-sm leading-relaxed" id="deliveryAddress">–</p>
+        </div>
+
+        <!-- Support -->
+        <div class="glass rounded-3xl p-6">
+            <h2 class="font-display text-lg font-semibold text-white mb-4">Need Help?</h2>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="tel:+94777864864" class="flex items-center gap-3 bg-white/5 hover:bg-white/10 rounded-xl p-4 transition-all">
+                    <i class="fa-solid fa-phone text-gold"></i>
+                    <div>
+                        <div class="text-xs text-white/40">Call Us</div>
+                        <div class="text-sm font-semibold text-white">+94 777 864 864</div>
+                    </div>
+                </a>
+                <a href="https://wa.me/94777864864" target="_blank" class="flex items-center gap-3 bg-white/5 hover:bg-white/10 rounded-xl p-4 transition-all">
+                    <i class="fa-brands fa-whatsapp text-green-400"></i>
+                    <div>
+                        <div class="text-xs text-white/40">WhatsApp</div>
+                        <div class="text-sm font-semibold text-white">Message Us</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- PDF hidden template -->
+<div id="pdfTemplate" style="display:none"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────
+let orderData = null;
+let map = null;
+let expandedMap = null;
+let riderMarker = null;
+let deliveryMarker = null;
+let riderLat = 6.9021, riderLng = 79.8432;
+let destLat = 6.9271, destLng = 79.8612;
+let trackInterval = null;
+let etaSeconds = 45;
+let isMapMaximized = false;
+
+// ─── Get order ID from URL ─────────────────────────────────
+function getOrderId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('id') || localStorage.getItem('lastOrderId') || '0';
+}
+
+// ─── Init Map ──────────────────────────────────────────────
+function initMap(lat, lng, targetElement) {
+    targetElement = targetElement || 'delivery-map';
+    const m = L.map(targetElement, { zoomControl: true, scrollWheelZoom: false }).setView([lat, lng], 14);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '©OpenStreetMap ©CartoDB',
+        maxZoom: 19
+    }).addTo(m);
+
+    const destIcon = L.divIcon({
+        html: '<i class="fa-solid fa-location-dot" style="font-size:32px;color:#9f1239;filter:drop-shadow(0 2px 8px rgba(159,18,57,0.8)) drop-shadow(0 0 20px rgba(0,0,0,0.6));text-shadow:0 0 10px rgba(0,0,0,0.8)"></i>',
+        iconSize: [24, 32], iconAnchor: [12, 32], className: ''
+    });
+    const marker = L.marker([lat, lng], { icon: destIcon })
+        .addTo(m)
+        .bindPopup('<strong>Your Location</strong>').openPopup();
+
+    return { map: m, marker: marker };
+}
+
+// ─── Update Rider Marker & Route ─────────────────────────────
+async function getRoute(startLat, startLng, endLat, endLng) {
+    try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${endLng},${endLat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if(data.routes && data.routes[0]) {
+            return data.routes[0].geometry.coordinates.map(coord => [coord[1], coord[0]]);
+        }
+    } catch(err) { console.error("OSRM Error:", err); }
+    return null;
+}
+
+function drawRoute(routeCoords, targetMap) {
+    targetMap = targetMap || map;
+    if(!targetMap || !routeCoords) return;
+    if(targetMap._routeLine) targetMap.removeLayer(targetMap._routeLine);
+    targetMap._routeLine = L.polyline(routeCoords, {
+        color: '#c9a96e', weight: 4, dashArray: '8,6', opacity: 0.8
+    }).addTo(targetMap);
+    targetMap.fitBounds(targetMap._routeLine.getBounds(), { padding: [40, 40] });
+}
+
+function updateRiderMarker(lat, lng, targetMap) {
+    targetMap = targetMap || map;
+    if (!targetMap) return;
+
+    const riderIcon = L.divIcon({
+        html: '<i class="fa-solid fa-motorcycle" style="font-size:30px;color:#c9a96e;filter:drop-shadow(0 2px 8px rgba(201,169,110,0.8)) drop-shadow(0 0 20px rgba(0,0,0,0.6));text-shadow:0 0 10px rgba(0,0,0,0.8)"></i>',
+        iconSize: [30, 30], iconAnchor: [15, 15], className: ''
+    });
+
+    let marker = targetMap._riderMarker;
+    if (marker) {
+        marker.setLatLng([lat, lng]);
+    } else {
+        marker = L.marker([lat, lng], { icon: riderIcon })
+            .addTo(targetMap)
+            .bindPopup('<strong>Your Rider</strong><br>On the way!');
+        targetMap._riderMarker = marker;
+    }
+}
+
+// ─── Status Timeline ───────────────────────────────────────
+const STATUS_ORDER = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
+const STATUS_LABELS = {
+    pending: { label: 'Pending', color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' },
+    confirmed: { label: 'Confirmed', color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
+    preparing: { label: 'Preparing', color: 'bg-orange-500/20 text-orange-400 border-orange-500/30' },
+    out_for_delivery: { label: 'Out for Delivery', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
+    delivered: { label: 'Delivered', color: 'bg-green-500/20 text-green-400 border-green-500/30' },
+    cancelled: { label: 'Cancelled', color: 'bg-red-500/20 text-red-400 border-red-500/30' }
+};
+
+function updateTimeline(status) {
+    const statusIndex = STATUS_ORDER.indexOf(status);
+    document.querySelectorAll('.status-step').forEach(function(step, idx) {
+        step.classList.remove('done', 'active');
+        if (idx < statusIndex) step.classList.add('done');
+        else if (idx === statusIndex) step.classList.add('active');
+    });
+
+    const badge = document.getElementById('statusBadge');
+    const info = STATUS_LABELS[status] || STATUS_LABELS.pending;
+    badge.textContent = info.label;
+    badge.className = 'px-3 py-1 rounded-full text-xs font-semibold border ' + info.color;
+}
+
+// ─── Render Order Items ────────────────────────────────────
+function renderOrderItems(items, total) {
+    const list = document.getElementById('orderItemsList');
+    list.innerHTML = items.map(function(item) {
+        var name = item.name || item.item_name || 'Item';
+        var qty = item.quantity || 1;
+        var price = item.price || item.item_price || 0;
+        return '<div class="order-row flex justify-between py-3 text-sm">\n            <div>\n                <span class="text-white">' + name + '</span>\n                <span class="text-white/30 ml-2">×' + qty + '</span>\n            </div>\n            <span class="text-gold font-medium">LKR ' + Number(price * qty).toLocaleString() + '</span>\n        </div>';
+    }).join('');
+    document.getElementById('orderTotal').textContent = 'LKR ' + Number(total).toLocaleString();
+}
+
+// ─── ETA countdown ─────────────────────────────────────────
+function startETA(seconds) {
+    const etaSection = document.getElementById('etaSection');
+    const etaText = document.getElementById('etaText');
+    const etaBar = document.getElementById('etaBar');
+    const etaMinutes = document.getElementById('etaMinutes');
+    const mapInfoBar = document.getElementById('mapInfoBar');
+    etaSection.classList.remove('hidden');
+    mapInfoBar.style.removeProperty('display');
+
+    var remaining = seconds;
+    var total = seconds;
+
+    function tick() {
+        if (remaining <= 0) {
+            etaText.textContent = 'Arriving now!';
+            etaBar.style.width = '100%';
+            etaMinutes.textContent = '< 1';
+            return;
+        }
+        remaining--;
+        var pct = Math.round(((total - remaining) / total) * 100);
+        etaText.textContent = '~' + Math.ceil(remaining / 60) + ' min';
+        etaBar.style.width = pct + '%';
+        etaMinutes.textContent = Math.ceil(remaining / 60);
+        setTimeout(tick, 1000);
+    }
+    tick();
+}
+
+// ─── Live Rider Tracking ───────────────────────────────────
+async function startLiveTracking() {
+    if (trackInterval) clearInterval(trackInterval);
+
+    // Try to fetch and draw the actual road route for live tracking
+    let liveRouteCoords = null;
+    try {
+        liveRouteCoords = await getRoute(riderLat, riderLng, destLat, destLng);
+    } catch (_) {}
+
+    if (!liveRouteCoords) {
+        liveRouteCoords = [[riderLat, riderLng], [destLat, destLng]];
+    }
+
+    drawRoute(liveRouteCoords, map);
+    if (expandedMap) {
+        drawRoute(liveRouteCoords, expandedMap);
+    }
+
+    var liveTotalCoords = liveRouteCoords.length;
+    var liveIndex = 0;
+
+    trackInterval = setInterval(async function() {
+        try {
+            // Pass delivery target to backend so rider starts ~2km from actual delivery location
+            const r = await fetch(`/api/track/rider/1/location?target_lat=${destLat}&target_lng=${destLng}`);
+            const d = await r.json();
+            if (d.success) {
+                riderLat = d.lat;
+                riderLng = d.lng;
+
+                // Advance route index towards destination proportionally
+                liveIndex = Math.min(liveIndex + 1, liveTotalCoords - 1);
+                var currentTarget = liveRouteCoords[liveIndex];
+
+                updateRiderMarker(currentTarget[0], currentTarget[1], map);
+                if (expandedMap) {
+                    updateRiderMarker(currentTarget[0], currentTarget[1], expandedMap);
+                }
+
+                var dist = getDistance(currentTarget[0], currentTarget[1], destLat, destLng);
+                document.getElementById('distanceText').textContent = (dist * 1000).toFixed(0) + 'm away';
+                if (dist < 0.02) clearInterval(trackInterval);
+            }
+        } catch (_) {}
+    }, 1200);
+}
+
+function getDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// ─── PDF Generation ───────────────────────────────────────
+function downloadPDF() {
+    if (!orderData) return;
+    var items = orderData.items || [];
+    var html = '<html><head><style>\n        body { font-family: Arial, sans-serif; padding: 40px; color: #333; }\n        h1 { color: #9f1239; } .gold { color: #c9a96e; }\n        table { width: 100%; border-collapse: collapse; margin: 20px 0; }\n        th { background: #9f1239; color: white; padding: 10px; text-align: left; }\n        td { padding: 8px 10px; border-bottom: 1px solid #eee; }\n        .total { font-size: 1.2em; font-weight: bold; text-align: right; margin-top: 20px; }\n        .footer { margin-top: 40px; font-size: 0.8em; color: #999; text-align: center; }\n    </style></head><body>\n        <h1>🍽️ Vyon London</h1>\n        <p><strong>Order ID:</strong> #' + orderData.id + '</p>\n        <p><strong>Date:</strong> ' + new Date(orderData.created_at).toLocaleString() + '</p>\n        <p><strong>Customer:</strong> ' + orderData.customer_name + '</p>\n        <p><strong>Address:</strong> ' + orderData.address + ', ' + orderData.city + '</p>\n        <p><strong>Phone:</strong> ' + orderData.phone + '</p>\n        <hr>\n        <table>\n            <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>\n            <tbody>\n                ' + items.map(function(i) {
+        var name = i.name || i.item_name || 'Item';
+        var qty = i.quantity || 1;
+        var price = i.price || i.item_price || 0;
+        return '<tr>\n                    <td>' + name + '</td>\n                    <td>' + qty + '</td>\n                    <td>LKR ' + Number(price).toLocaleString() + '</td>\n                    <td>LKR ' + Number(price * qty).toLocaleString() + '</td>\n                </tr>';
+    }).join('') + '\n                <tr><td colspan="3">Delivery Fee</td><td>LKR 300</td></tr>\n            </tbody>\n        </table>\n        <div class="total">Grand Total: <span class="gold">LKR ' + Number(orderData.total).toLocaleString() + '</span></div>\n        <div class="footer">Thank you for choosing Vyon London! 🌹 | vyon.lk | +94 777 864 864</div>\n    </body></html>';
+
+    var win = window.open('', '_blank');
+    win.document.write(html);
+    win.document.close();
+    setTimeout(function() { win.print(); }, 500);
+}
+
+// ─── Load Order ────────────────────────────────────────────
+async function loadOrder() {
+    var orderId = getOrderId();
+
+    try {
+        var res = await fetch('/api/track/' + orderId);
+        var data = await res.json();
+        if (!data.success) throw new Error('Order not found');
+        orderData = data.order;
+
+        // Use delivery coordinates from order if available
+        if (orderData.delivery_lat && orderData.delivery_lng) {
+            destLat = orderData.delivery_lat;
+            destLng = orderData.delivery_lng;
+        }
+
+        document.getElementById('orderIdDisplay').textContent = '#' + orderData.id;
+        document.getElementById('orderDate').textContent = new Date(orderData.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+        document.getElementById('deliveryAddress').textContent = orderData.address + ', ' + orderData.city;
+        renderOrderItems(orderData.items, orderData.total);
+        updateTimeline(orderData.status);
+
+        // Init map with the (possibly updated) dest coordinates
+        var init = initMap(destLat, destLng, 'delivery-map');
+        map = init.map;
+        deliveryMarker = init.marker;
+
+        // Rider info
+        // Always show rider card and use rider position from API near delivery location
+        document.getElementById('riderCard').style.display = 'block';
+        document.getElementById('riderName').textContent = orderData.rider_name || 'Kasun Perera';
+        document.getElementById('riderVehicle').textContent = (orderData.rider_vehicle || 'Motorcycle') + ' Rider';
+        document.getElementById('riderCallBtn').href = 'tel:' + (orderData.rider_phone || '+94 77 123 4567');
+
+        // Use rider position from API (which is ~2km from delivery), otherwise place near destination
+        riderLat = orderData.rider_lat || (destLat + 0.018);
+        riderLng = orderData.rider_lng || (destLng + 0.018);
+        
+        // Calculate dynamic ETA: ~30km/h avg speed, show 2-5 min for 2km distance
+        var distKm = getDistance(riderLat, riderLng, destLat, destLng);
+        var estimatedMinutes = Math.max(2, Math.ceil(distKm / 0.5)); // 0.5 km per minute = 30 km/h
+        etaSeconds = Math.max(30, estimatedMinutes * 60);
+        
+        updateRiderMarker(riderLat, riderLng, map);
+        startLiveTracking();
+        startETA(etaSeconds);
+
+    } catch (err) {
+        console.error(err);
+        // Still show map and demo data even if fetch fails
+        orderData = {
+            id: orderId,
+            customer_name: 'Valued Customer',
+            address: '42 Galle Road, Colombo 03',
+            city: 'Colombo',
+            phone: '+94 77 123 4567',
+            status: 'preparing',
+            created_at: new Date().toISOString(),
+            total: 4850,
+            items: [
+                { name: 'Grilled Chicken with Truffle Mash', quantity: 2, price: 1800 },
+                { name: 'Caesar Salad',                     quantity: 1, price: 950 },
+                { name: 'Chocolate Lava Cake',              quantity: 1, price: 800 }
+            ]
+        };
+        document.getElementById('orderIdDisplay').textContent = '#' + orderId;
+        document.getElementById('deliveryAddress').textContent = '42 Galle Road, Colombo 03';
+        renderOrderItems(orderData.items, orderData.total);
+        updateTimeline('preparing');
+
+        var init = initMap(destLat, destLng, 'delivery-map');
+        map = init.map;
+        deliveryMarker = init.marker;
+
+        showDemoRider();
+    }
+}
+
+async function showDemoRider() {
+    document.getElementById('riderCard').style.display = 'block';
+    document.getElementById('riderName').textContent = 'Kasun Perera';
+    document.getElementById('riderVehicle').textContent = 'Motorcycle Rider';
+    document.getElementById('riderCallBtn').href = 'tel:+94771234567';
+
+    var startLat = destLat - 0.025;
+    var startLng = destLng - 0.018;
+    
+    updateRiderMarker(startLat, startLng, map);
+    
+    // Fetch route
+    window._routeCoords = await getRoute(startLat, startLng, destLat, destLng);
+    
+    if(window._routeCoords) {
+        drawRoute(window._routeCoords, map);
+        if(expandedMap) drawRoute(window._routeCoords, expandedMap);
+    } else {
+        // Fallback to straight line
+        window._routeCoords = [[startLat, startLng], [destLat, destLng]];
+        drawRoute(window._routeCoords, map);
+    }
+
+    // Store so maximize can pick up current position
+    window._demoLat = startLat;
+    window._demoLng = startLng;
+
+    startETA(etaSeconds);
+
+    var totalCoords = window._routeCoords.length;
+    var startTime = Date.now();
+    var duration = etaSeconds * 1000;
+
+    var demoInterval = setInterval(function() {
+        var elapsed = Date.now() - startTime;
+        var progress = Math.min(elapsed / duration, 1);
+        
+        var exactIndex = progress * (totalCoords - 1);
+        var idx1 = Math.floor(exactIndex);
+        var idx2 = Math.ceil(exactIndex);
+        var interp = exactIndex - idx1;
+        
+        var p1 = window._routeCoords[idx1];
+        var p2 = window._routeCoords[idx2];
+        
+        var lat = p1[0] + (p2[0] - p1[0]) * interp;
+        var lng = p1[1] + (p2[1] - p1[1]) * interp;
+
+        window._demoLat = lat;
+        window._demoLng = lng;
+
+        // Update both maps
+        updateRiderMarker(lat, lng, map);
+        if (expandedMap) {
+            updateRiderMarker(lat, lng, expandedMap);
+        }
+
+        var dist = getDistance(lat, lng, destLat, destLng);
+        document.getElementById('distanceText').textContent = (dist * 1000).toFixed(0) + 'm away';
+        document.getElementById('mapInfoBar').style.removeProperty('display');
+        
+        if (progress >= 1) {
+            clearInterval(demoInterval);
+            updateRiderMarker(destLat, destLng, map);
+            if (expandedMap) {
+                updateRiderMarker(destLat, destLng, expandedMap);
+            }
+            document.getElementById('distanceText').textContent = 'Arrived!';
+            showArrivalNotification();
+        }
+    }, 500);
+}
+
+// ─── Map Maximize/Minimize ──────────────────────────────────
+function toggleMapMaximize() {
+    if (isMapMaximized) {
+        minimizeMap();
+    } else {
+        maximizeMap();
+    }
+}
+
+function maximizeMap() {
+    isMapMaximized = true;
+    document.getElementById('mapMaximizeBtn').innerHTML = '<i class="fa-solid fa-compress text-sm"></i>';
+    document.getElementById('mapMaximizeBtn').title = 'Minimize Map';
+
+    // Create overlay
+    var overlay = document.createElement('div');
+    overlay.className = 'map-overlay';
+    overlay.id = 'mapOverlay';
+
+    var container = document.createElement('div');
+    container.className = 'map-maximized-container';
+
+    // Close button
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'close-map-btn';
+    closeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    closeBtn.onclick = minimizeMap;
+    container.appendChild(closeBtn);
+
+    // Map div for expanded view
+    var mapDiv = document.createElement('div');
+    mapDiv.id = 'delivery-map-expanded';
+    container.appendChild(mapDiv);
+
+    overlay.appendChild(container);
+    document.body.appendChild(overlay);
+
+    // Initialize expanded map with full scroll
+    var init = initMap(destLat, destLng, 'delivery-map-expanded');
+    expandedMap = init.map;
+    expandedMap.scrollWheelZoom.enable();
+
+    // Copy rider marker if it exists on main map (or from demo animation)
+    if (map && map._riderMarker) {
+        var pos = map._riderMarker.getLatLng();
+        updateRiderMarker(pos.lat, pos.lng, expandedMap);
+    } else if (window._demoLat !== undefined && window._demoLng !== undefined) {
+        updateRiderMarker(window._demoLat, window._demoLng, expandedMap);
+    }
+
+    document.body.style.overflow = 'hidden';
+
+    // Invalidate main map size after a tick
+    setTimeout(function() { if (map) map.invalidateSize(); }, 100);
+}
+
+function minimizeMap() {
+    isMapMaximized = false;
+    document.getElementById('mapMaximizeBtn').innerHTML = '<i class="fa-solid fa-expand text-sm"></i>';
+    document.getElementById('mapMaximizeBtn').title = 'Maximize Map';
+
+    var overlay = document.getElementById('mapOverlay');
+    if (overlay) {
+        overlay.remove();
+    }
+
+    // Clean up expanded map
+    if (expandedMap) {
+        expandedMap.remove();
+        expandedMap = null;
+    }
+
+    document.body.style.overflow = '';
+    if (map) setTimeout(function() { map.invalidateSize(); }, 300);
+}
+
+function showArrivalNotification() {
+    var notification = document.createElement('div');
+    notification.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-primary to-rose-800 text-white px-6 py-3 rounded-xl shadow-2xl z-[10000] flex items-center gap-3 notification-enter';
+    notification.innerHTML = '<i class="fa-solid fa-bell text-gold text-lg"></i><div><div class="font-semibold">Rider Arrived!</div><div class="text-xs text-white/70">Your order has been delivered</div></div>';
+    document.body.appendChild(notification);
+
+    setTimeout(function() { notification.style.opacity = '1'; }, 100);
+    setTimeout(function() {
+        notification.style.opacity = '0';
+        setTimeout(function() { notification.remove(); }, 500);
+    }, 4000);
+}
+
+// ─── Boot ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+    loadOrder();
+    document.getElementById('mapMaximizeBtn').addEventListener('click', toggleMapMaximize);
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isMapMaximized) {
+            minimizeMap();
+        }
+    });
+});
+</script>
+
+</body>
+</html>
